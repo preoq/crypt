@@ -15,9 +15,21 @@ const DB_PRIVATE = g(
   ['@crypt/db/private', '@crypt/db/private/*', '**/db/private', '**/db/private/**'],
   'Private content must never reach AI paths. Only the API private-note, export and deletion routes may import db/private.',
 );
+const VENDOR_MESSAGE =
+  'Vendor SDKs may only be imported inside an adapters/ folder. Use ModelGateway, Retriever, JobQueue, BlobStore or Tracer.';
+// Bare package names use `paths` (exact match) so a local folder such as ./adapters/pg-boss is not caught.
+const VENDOR_PATHS = [
+  'pg-boss',
+  'openai',
+  'resend',
+  'langfuse',
+  'exa-js',
+  'posthog-js',
+  'posthog-node',
+  'ai',
+].map((name) => ({ name, message: VENDOR_MESSAGE }));
 const VENDOR_SDKS = g(
   [
-    'pg-boss',
     '@ai-sdk/*',
     '@anthropic-ai/*',
     '@google/genai',
@@ -26,15 +38,9 @@ const VENDOR_SDKS = g(
     '@sentry/*',
     '@aws-sdk/*',
     '@paddle/*',
-    'exa-js',
     '@tavily/*',
-    'langfuse',
-    'posthog-js',
-    'posthog-node',
-    'openai',
-    'resend',
   ],
-  'Vendor SDKs may only be imported inside an adapters/ folder. Use ModelGateway, Retriever, JobQueue, BlobStore or Tracer.',
+  VENDOR_MESSAGE,
 );
 const NO_DB = g(['@crypt/db', '@crypt/db/*'], 'This package must not import packages/db.');
 const NO_AI = g(['@crypt/ai', '@crypt/ai/*'], 'This package must not import packages/ai.');
@@ -49,9 +55,11 @@ const WEB_PATHS = [
   { name: 'better-auth/node', message: 'apps/web may import only better-auth/react.' },
 ];
 
-const block = (files, patterns, paths = []) => ({
+const block = (files, patterns, paths = [], vendor = true) => ({
   files,
-  rules: { 'no-restricted-imports': ['error', { patterns, paths }] },
+  rules: {
+    'no-restricted-imports': ['error', { patterns, paths: vendor ? [...VENDOR_PATHS, ...paths] : paths }],
+  },
 });
 
 const BASE = [EE, DB_PRIVATE, VENDOR_SDKS];
@@ -70,10 +78,10 @@ const groups = [
 
 const boundaryBlocks = [
   block(SRC, BASE),
-  block(['**/adapters/**'], BASE_ADAPTER),
+  block(['**/adapters/**'], BASE_ADAPTER, [], false),
   ...groups.flatMap(([dir, extra, paths = []]) => [
     block([`${dir}/**`], [...BASE, ...extra], paths),
-    block([`${dir}/**/adapters/**`], [...BASE_ADAPTER, ...extra], paths),
+    block([`${dir}/**/adapters/**`], [...BASE_ADAPTER, ...extra], paths, false),
   ]),
   // The only places allowed to import db/private: the API private-note, export and deletion
   // routes, and the db package itself.

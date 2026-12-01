@@ -8,11 +8,22 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/main.ts",
+    "build": "tsc --noEmit"
   },
-  "dependencies": {},
+  "dependencies": {
+    "pg-boss": "^12.40.1",
+    "@crypt/ai": "workspace:*",
+    "@crypt/config": "workspace:*",
+    "@crypt/contract": "workspace:*",
+    "@crypt/db": "workspace:*",
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "typescript": "catalog:",
-    "@types/node": "^22.19.0"
+    "@types/node": "^22.19.0",
+    "tsx": "catalog:"
   }
 }

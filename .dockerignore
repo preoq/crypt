@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+**/.open-next
+**/.turbo
+.git
+.env*
+!.env.example
+design
+docs

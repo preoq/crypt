@@ -1,1 +1,1 @@
-export const PACKAGE = '@crypt/worker';
+export { handleNoop, NOOP_QUEUE } from './jobs/noop';
