@@ -89,3 +89,21 @@ describe('social providers', () => {
     expect(Object.keys(on).sort()).toEqual(['google', 'twitter']);
   });
 });
+
+describe('api docs', () => {
+  const withDocs = (docs: boolean) => createApp({ webOrigin: WEB, getUser: async () => null, docs });
+
+  it('serves the OpenAPI document and the Scalar page when enabled', async () => {
+    const spec = await withDocs(true).request('/openapi.json');
+    expect(spec.status).toBe(200);
+    expect(Object.keys(((await spec.json()) as { paths: object }).paths).sort()).toEqual(['/health', '/me']);
+    const page = await withDocs(true).request('/docs');
+    expect(page.status).toBe(200);
+    expect(page.headers.get('content-type')).toContain('text/html');
+  });
+
+  it('404s both routes when disabled (production)', async () => {
+    expect((await withDocs(false).request('/docs')).status).toBe(404);
+    expect((await withDocs(false).request('/openapi.json')).status).toBe(404);
+  });
+});

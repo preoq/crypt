@@ -14,6 +14,7 @@ await storage.init(); // creates Mastra's tables in the agent schema
 
 const app = createApp({
   webOrigin: env.WEB_ORIGIN,
+  docs: env.NODE_ENV !== 'production',
   authHandler: (request) => auth.handler(request),
   getUser: async (headers) => {
     const session = await auth.api.getSession({ headers });

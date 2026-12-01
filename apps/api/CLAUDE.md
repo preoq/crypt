@@ -9,4 +9,5 @@ App-specific notes. The repo-level `CLAUDE.md` still applies.
 - Mastra: `src/mastra.ts`, `PostgresStore` in the `agent` schema over `DATABASE_URL_AI`. No agents yet.
 - Only `routes/private-notes*`, `routes/export*` and `routes/deletion*` may import `@crypt/db/private` (lint enforces it).
 - Vendor SDKs (OpenTelemetry etc.) live under `src/adapters/`.
+- Docs: `GET /docs` (Scalar UI) and `GET /openapi.json`, served only when NODE_ENV is not production. The UI loads its script from a CDN.
 - Run: `pnpm --filter @crypt/api dev`. Health: `GET /health`.
