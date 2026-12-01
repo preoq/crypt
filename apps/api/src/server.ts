@@ -1,25 +1,21 @@
-import { loadApiEnv } from '@crypt/config/env';
 import { serve } from '@hono/node-server';
-import { startOtel } from './adapters/otel';
 import { createApp } from './app';
-import { createAuth } from './auth';
-import { createMastra } from './mastra';
+import { createDb } from './core/db';
+import { loadEnv } from './core/env';
+import { createAuth, sessionResolver } from './features/auth/auth';
+import { createUserRepository } from './features/me/me.repository';
 
-const env = loadApiEnv();
-const stopOtel = await startOtel(env.OTEL_EXPORTER_OTLP_ENDPOINT);
-
-const auth = createAuth(env);
-const { storage } = createMastra(env);
-await storage.init(); // creates Mastra's tables in the agent schema
+// Composition root: the only place real dependencies are constructed and wired together.
+const env = loadEnv();
+const { db, close } = createDb(env.DATABASE_URL);
+const auth = createAuth(env, db);
 
 const app = createApp({
   webOrigin: env.WEB_ORIGIN,
   docs: env.NODE_ENV !== 'production',
   authHandler: (request) => auth.handler(request),
-  getUser: async (headers) => {
-    const session = await auth.api.getSession({ headers });
-    return session ? { id: session.user.id, name: session.user.name, email: session.user.email } : null;
-  },
+  session: sessionResolver(auth),
+  users: createUserRepository(db),
 });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
@@ -28,7 +24,7 @@ const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
 
 const shutdown = async () => {
   server.close();
-  await stopOtel();
+  await close();
   process.exit(0);
 };
 process.on('SIGTERM', shutdown);

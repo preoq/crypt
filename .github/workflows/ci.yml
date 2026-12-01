@@ -13,10 +13,10 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     services:
       postgres:
-        image: pgvector/pgvector:pg17
+        image: postgres:17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -28,41 +28,17 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-    env:
-      # Same local defaults the dev stack uses (packages/config/env.ts). No real secrets in CI.
-      CI: 'true'
     steps:
       - uses: actions/checkout@v7
-
       - uses: pnpm/action-setup@v6 # version comes from "packageManager" in package.json
-
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
-
       - run: pnpm install --frozen-lockfile
-
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
-
-      # Database: create the dev roles (as docker compose does), migrate, then prove the boundary.
-      - name: Create database roles
-        run: psql "postgres://postgres:postgres@localhost:5432/crypt" -v ON_ERROR_STOP=1 -f docker/initdb/01-dev-roles.sql
+      # Generated files must be committed and current.
+      - run: pnpm contract:gen && pnpm db:generate && git diff --exit-code && test -z "$(git status --porcelain)"
       - run: pnpm db:migrate
-      - run: pnpm db:seed
-      - run: pnpm test:privacy
-
-      # End to end: Playwright starts the api and web itself.
-      - run: pnpm --filter @crypt/e2e install:browsers
-      - run: pnpm e2e
-
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: playwright-report
-          path: |
-            e2e/playwright-report
-            e2e/test-results
-          if-no-files-found: ignore

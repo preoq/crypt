@@ -1,3 +1,22 @@
-# Lets `docker compose up -d` work from the repo root. The real file lives in docker/.
-include:
-  - docker/docker-compose.yml
+name: crypt
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: crypt
+    ports:
+      - '5432:5432'
+    volumes:
+      - crypt_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d crypt']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  crypt_pgdata:

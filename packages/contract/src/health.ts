@@ -4,13 +4,10 @@ export const healthResponseSchema = z.object({ status: z.literal('ok') }).openap
 
 export const healthRoute = createRoute({
   method: 'get',
-  path: '/health',
+  path: '/v1/health',
   operationId: 'getHealth',
   summary: 'Liveness check',
   responses: {
-    200: {
-      description: 'The API is up',
-      content: { 'application/json': { schema: healthResponseSchema } },
-    },
+    200: { description: 'The API is up', content: { 'application/json': { schema: healthResponseSchema } } },
   },
 });

@@ -6,28 +6,25 @@
   "packageManager": "pnpm@12.25.1",
   "engines": { "node": ">=22.13.0 <23", "pnpm": ">=12" },
   "scripts": {
-    "dev": "docker compose up -d --wait && turbo run dev --ui stream",
-    "build": "turbo run build",
-    "typecheck": "turbo run typecheck",
+    "dev": "docker compose up -d --wait && pnpm -r --parallel --filter web --filter @crypt/api dev",
+    "build": "pnpm --filter web build",
+    "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:privacy": "pnpm --filter @crypt/db test:privacy",
-    "e2e": "pnpm --filter @crypt/e2e test",
-    "eval": "node -e \"console.log('eval: not implemented yet')\"",
-    "eval:full": "node -e \"console.log('eval:full: not implemented yet')\"",
     "contract:gen": "pnpm --filter @crypt/contract gen",
-    "db:generate": "pnpm --filter @crypt/db generate",
-    "db:migrate": "pnpm --filter @crypt/db migrate",
-    "db:seed": "pnpm --filter @crypt/db seed",
+    "db:generate": "pnpm --filter @crypt/api db:generate",
+    "db:migrate": "pnpm --filter @crypt/api db:migrate",
     "deploy:web": "pnpm --filter web deploy:web"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.19.0",
     "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "prettier": "^3.10.1",
-    "turbo": "^2.11.13",
     "typescript": "catalog:",
-    "vitest": "^5.1.2",
-    "@types/node": "^22.19.0"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }

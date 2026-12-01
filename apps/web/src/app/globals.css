@@ -1,5 +1,16 @@
 @import 'tailwindcss';
-@import '@crypt/tokens/tokens.css';
+
+/* Design tokens. Components use these classes (bg-paper, text-ink-quiet, border-ink, text-accent); no raw hex. */
+@theme {
+  --color-paper: #f0e9dd;
+  --color-surface: #f9f6ef;
+  --color-ink: #1c1a17;
+  --color-ink-quiet: #6e675c;
+  --color-rule: #cfc6b6;
+  --color-accent: #b5452e;
+  --font-display: 'Instrument Serif', 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
 
 @layer base {
   * {

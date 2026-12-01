@@ -3,36 +3,30 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Hono API: auth, REST, SSE, webhooks and the Mastra instance.",
-  "exports": {
-    ".": "./src/index.ts"
-  },
+  "description": "Hono API: auth and the /v1 REST routes.",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
     "start": "tsx --env-file-if-exists=../../.env src/server.ts",
-    "build": "tsc --noEmit"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "@crypt/ai": "workspace:*",
-    "@crypt/config": "workspace:*",
     "@crypt/contract": "workspace:*",
-    "@crypt/db": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "@hono/zod-openapi": "^1.6.3",
-    "@mastra/core": "^1.86.0",
-    "@mastra/pg": "^1.38.0",
-    "@opentelemetry/exporter-trace-otlp-http": "^0.301.2",
-    "@opentelemetry/sdk-node": "^0.301.2",
     "@scalar/hono-api-reference": "^0.12.27",
     "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
+    "pg": "^8.23.1",
+    "tsx": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",
-    "tsx": "catalog:",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
     "typescript": "catalog:"
   }
 }

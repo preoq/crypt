@@ -1,12 +1,9 @@
 packages:
   - apps/*
   - packages/*
-  - e2e
-  - evals
 
 allowBuilds:
   esbuild: true
-  protobufjs: false
   workerd: true
   sharp: true
 
@@ -16,11 +13,7 @@ catalog:
   tsx: ^4.23.15
 
 minimumReleaseAgeExclude:
-  - '@playwright/test@1.65.2'
   - globals@17.15.0
-  - playwright-core@1.65.2
-  - playwright@1.65.2
-  - pg-boss@12.40.1
   - '@cloudflare/workers-utils@0.60.0'
   - miniflare@5.20261129.0-beta
   - wrangler@4.170.0

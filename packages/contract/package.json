@@ -3,25 +3,24 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Zod schemas, OpenAPI document and the typed API client. Every endpoint starts here.",
+  "description": "Zod schemas -> OpenAPI -> typed client. Every endpoint starts here.",
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/client.ts",
-    "./openapi.json": "./openapi.json"
+    "./client": "./src/client.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "gen": "tsx scripts/gen.ts"
   },
   "dependencies": {
-    "zod": "catalog:",
     "@hono/zod-openapi": "^1.6.3",
-    "openapi-fetch": "^0.17.0"
+    "openapi-fetch": "^0.17.0",
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "typescript": "catalog:",
     "@types/node": "^22.19.0",
     "openapi-typescript": "^7.13.0",
-    "tsx": "catalog:"
+    "tsx": "catalog:",
+    "typescript": "catalog:"
   }
 }

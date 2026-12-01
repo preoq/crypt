@@ -1,8 +1,8 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  // Workspace packages export TypeScript source, so Next compiles them.
-  transpilePackages: ['@crypt/contract', '@crypt/config', '@crypt/tokens', '@crypt/ui', '@crypt/graph'],
+  // The contract package exports TypeScript source, so Next compiles it.
+  transpilePackages: ['@crypt/contract'],
   poweredByHeader: false,
 };
 
