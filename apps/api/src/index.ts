@@ -1,1 +1,1 @@
-export const PACKAGE = '@crypt/api';
+export { createApp } from './app';

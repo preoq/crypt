@@ -5,10 +5,13 @@
   "type": "module",
   "description": "Zod schemas, OpenAPI document and the typed API client. Every endpoint starts here.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./openapi.json": "./openapi.json"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "gen": "tsx scripts/gen.ts"
   },
   "dependencies": {
     "zod": "catalog:",

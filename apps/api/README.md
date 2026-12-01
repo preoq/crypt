@@ -1,3 +1,3 @@
 # @crypt/api
 
-Hono API: auth, REST, SSE, webhooks and the Mastra instance.
+Hono API: Better Auth, REST routes from `@crypt/contract`, SSE and the Mastra instance.

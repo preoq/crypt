@@ -1,1 +1,1 @@
-export const PACKAGE = '@crypt/ai';
+export * from '../gateway';
