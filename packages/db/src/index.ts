@@ -1,1 +1,2 @@
-export const PACKAGE = '@crypt/db';
+export { createScopedDb } from './client';
+export type { ScopedDb, Transaction } from './client';

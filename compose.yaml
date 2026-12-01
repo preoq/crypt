@@ -1,0 +1,3 @@
+# Lets `docker compose up -d` work from the repo root. The real file lives in docker/.
+include:
+  - docker/docker-compose.yml
