@@ -8,7 +8,9 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "install:browsers": "playwright install --with-deps chromium"
   },
   "dependencies": {
     "@playwright/test": "^1.65.2"

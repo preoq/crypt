@@ -1,1 +1,1 @@
-export const PACKAGE = '@crypt/e2e';
+export const E2E_BASE_URL = 'http://localhost:3000';
