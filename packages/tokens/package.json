@@ -1,0 +1,21 @@
+{
+  "name": "@crypt/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Design tokens, emitted as CSS variables and a Tailwind theme.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsx scripts/build-css.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/node": "^22.19.0",
+    "tsx": "catalog:"
+  }
+}

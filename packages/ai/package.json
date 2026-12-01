@@ -1,0 +1,23 @@
+{
+  "name": "@crypt/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Agents, tools, workflows, skills and the ModelGateway/Retriever/JobQueue/BlobStore/Tracer interfaces.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@crypt/db": "workspace:*",
+    "@crypt/contract": "workspace:*",
+    "@crypt/dictionary": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/node": "^22.19.0"
+  }
+}

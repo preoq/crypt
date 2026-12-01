@@ -1,0 +1,25 @@
+{
+  "name": "@crypt/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Drizzle schemas and clients: app/ (appDb, aiDb) and private/ (privateDb).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "@crypt/config": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/node": "^22.19.0",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "catalog:",
+    "@types/pg": "^8.23.1"
+  }
+}

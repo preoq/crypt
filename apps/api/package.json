@@ -1,0 +1,18 @@
+{
+  "name": "@crypt/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hono API: auth, REST, SSE, webhooks and the Mastra instance.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/node": "^22.19.0"
+  }
+}
