@@ -1,5 +1,5 @@
 import { createAuthClient } from 'better-auth/react';
-import { API_URL } from '../../lib/api';
+import { API_URL } from '../../shared/api';
 
 /**
  * Better Auth's own client for sign-up, sign-in and sign-out. Those endpoints are owned by

@@ -1,6 +1,6 @@
 import type { ApiClient } from '@crypt/contract/client';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../../lib/api';
+import { api } from '../../shared/api';
 
 export class NotSignedInError extends Error {
   constructor() {

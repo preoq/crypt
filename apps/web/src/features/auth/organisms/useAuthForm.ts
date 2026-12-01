@@ -1,6 +1,6 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { authClient } from './authClient';
+import { authClient } from '../authClient';
 
 export type AuthMode = 'sign-in' | 'sign-up';
 

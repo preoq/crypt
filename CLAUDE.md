@@ -39,10 +39,11 @@ Monorepo: pnpm workspaces. `apps/api`, `apps/web`, `packages/contract`. A new wo
 
 **Database.** One Postgres, Drizzle ORM. Tables are defined in `*.schema.ts` and registered in `src/core/db.ts`. Change the schema, then `pnpm db:generate`, review the SQL, commit it, `pnpm db:migrate`. Never hand-edit an applied migration. Migrations must work with the currently deployed API (expand, deploy, contract). All state lives in this Postgres; no Redis, KV or other datastore.
 
-**Frontend (`apps/web`), atomic design plus feature folders.**
-- `src/components/atoms` and `molecules`: shared, presentational, no business logic, no API calls. Flat files; a component gets its own folder only when it has more than one file.
-- `src/features/<name>/`: organisms and everything specific to a feature. Component logic lives in a `use<Component>.ts` hook beside it; server state lives in `<name>.api.ts` as TanStack Query hooks.
-- `src/app/`: routes, layout and providers only. Pages compose organisms and hold no logic.
+**Frontend (`apps/web`), feature-based with atomic design inside every feature.**
+- Every feature in `src/features/<name>/` is self-contained and has its own tiers: `atoms/`, `molecules/`, `organisms/`, `templates/`, `pages/`. Create a tier folder only when it has a file; never leave one empty.
+- Anything used by more than one feature lives in `src/shared/` with the same tiers (`shared/atoms`, `shared/molecules`, ...). A feature may import from `shared/`, never from another feature. If two features need the same component, move it to `shared/`.
+- Tiers: atom = one element, no logic; molecule = a few atoms with one purpose; organism = a complete section; template = page layout with slots; page = a template filled with organisms. Atoms and molecules never call APIs. Component logic lives in a `use<Component>.ts` hook beside the component. Server state lives in `<name>.api.ts` (TanStack Query hooks) at the feature root.
+- `src/app/` holds Next route files only: each is a one-line re-export of a feature page (`export { LoginPage as default } from ...`), plus layout, providers and `globals.css`. Pages are named exports; default exports exist only in `src/app/`.
 - apps/web must not import server code (`drizzle-orm`, `pg`, `hono`, root `better-auth`, `@crypt/api`). Lint enforces this; never disable it.
 - Tokens only: classes from the `@theme` block in `globals.css`; no raw hex. Follow `docs/design-decisions.md`: 0 border-radius, 1.5px ink borders on interactive elements, accent only for mode or consequence, sentence-case copy with no exclamation marks or emoji, keyboard reachable with a visible focus ring, respect `prefers-reduced-motion`.
 

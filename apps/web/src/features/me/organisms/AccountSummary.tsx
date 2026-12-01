@@ -1,7 +1,7 @@
 'use client';
 
-import { Button } from '../../components/atoms/Button';
-import { Heading } from '../../components/atoms/Heading';
+import { Button } from '../../../shared/atoms/Button';
+import { Heading } from '../../../shared/atoms/Heading';
 import { useAccountSummary } from './useAccountSummary';
 
 /** Organism: who is signed in, with a sign-out button. */

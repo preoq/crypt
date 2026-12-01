@@ -1,8 +1,8 @@
 'use client';
 
-import { Button } from '../../components/atoms/Button';
-import { Heading } from '../../components/atoms/Heading';
-import { FormField } from '../../components/molecules/FormField';
+import { Button } from '../../../shared/atoms/Button';
+import { Heading } from '../../../shared/atoms/Heading';
+import { FormField } from '../../../shared/molecules/FormField';
 import { useAuthForm } from './useAuthForm';
 
 /** Organism: sign-in / sign-up. */

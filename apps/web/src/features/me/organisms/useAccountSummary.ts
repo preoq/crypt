@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { authClient } from '../auth/authClient';
-import { NotSignedInError, useMe } from './me.api';
+import { authClient } from '../../auth/authClient';
+import { NotSignedInError, useMe } from '../me.api';
 
 /** Loads the signed-in user, sends signed-out visitors to /login, and exposes sign-out. */
 export function useAccountSummary() {

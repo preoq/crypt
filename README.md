@@ -43,11 +43,14 @@ apps/
     drizzle/                 Generated SQL migrations (commit them)
     Dockerfile, railway.json Deploy to Railway
   web/                       Next.js 16 (App Router) on Cloudflare Workers
-    src/app/                 Routes only: thin pages that compose organisms, plus layout and providers
-    src/components/atoms/    Button, Input, Label, Heading (no logic)
-    src/components/molecules/  FormField (label + input)
-    src/features/<name>/     Organisms and everything feature-specific: <Organism>.tsx, use<Organism>.ts (logic), <name>.api.ts (TanStack Query hooks)
-    src/lib/api.ts           The one generated API client
+    src/app/                 Next route files only (one-line re-exports of feature pages), layout, providers, globals.css (design tokens)
+    src/features/<name>/     A self-contained feature, with its own atomic tiers (create only the ones in use)
+      atoms/ molecules/        Feature-specific building blocks
+      organisms/               Complete sections, with their use<Organism>.ts logic hook beside them
+      templates/               Page layouts with slots
+      pages/                   Templates filled with organisms (named exports)
+      <name>.api.ts            TanStack Query hooks over the generated client
+    src/shared/              Used by 2+ features; same tiers as a feature (atoms/, molecules/, ...) plus api.ts, the one generated API client
 packages/
   contract/                  Zod schemas -> OpenAPI -> typed client, shared by api and web
     src/<name>.ts              One file per endpoint group
@@ -70,7 +73,7 @@ tsconfig.base.json           Shared TypeScript settings
 
 **A table**: edit or add `apps/api/src/features/<name>/<name>.schema.ts`, register it in `core/db.ts`, run `pnpm db:generate`, review the SQL, commit it, run `pnpm db:migrate`. Never hand-edit an applied migration.
 
-**A component**: a single element with no logic is an atom. A few atoms with one purpose is a molecule. Both are shared, so they live in `src/components/`. A complete section of UI is an organism and lives in its feature folder, with its logic in a `use<Organism>.ts` hook next to it.
+**A component**: atom = one element with no logic; molecule = a few atoms with one purpose; organism = a complete section (logic in a `use<Organism>.ts` hook beside it); template = a page layout; page = a template filled with organisms. Put it in the feature that uses it. If a second feature needs it, move it to `src/shared/` (same tier). Features never import each other.
 
 ## Deploy
 
