@@ -7,6 +7,8 @@ packages:
 allowBuilds:
   esbuild: true
   protobufjs: false
+  workerd: true
+  sharp: true
 
 catalog:
   typescript: 6.0.3
@@ -18,3 +20,7 @@ minimumReleaseAgeExclude:
   - globals@17.15.0
   - playwright-core@1.65.2
   - playwright@1.65.2
+  - pg-boss@12.40.1
+  - '@cloudflare/workers-utils@0.60.0'
+  - miniflare@5.20261129.0-beta
+  - wrangler@4.170.0

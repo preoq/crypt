@@ -1,1 +1,1 @@
-export const PACKAGE = 'web';
+export { fetchMe, NotSignedInError } from './api/me';

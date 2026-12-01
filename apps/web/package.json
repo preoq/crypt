@@ -8,11 +8,34 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "opennextjs-cloudflare build",
+    "build:next": "next build",
+    "deploy:web": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {},
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@tanstack/react-query": "^5.108.4",
+    "better-auth": "^1.7.29",
+    "@crypt/config": "workspace:*",
+    "@crypt/contract": "workspace:*",
+    "@crypt/tokens": "workspace:*",
+    "@crypt/ui": "workspace:*",
+    "@crypt/graph": "workspace:*"
+  },
   "devDependencies": {
     "typescript": "catalog:",
-    "@types/node": "^22.19.0"
+    "@types/node": "^22.19.0",
+    "tailwindcss": "^4.3.5",
+    "@tailwindcss/postcss": "^4.3.5",
+    "postcss": "^8.5.34",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@opennextjs/cloudflare": "^1.20.19",
+    "wrangler": "^4.170.0"
   }
 }
