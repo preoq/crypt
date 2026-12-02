@@ -2,9 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { newCryptShortcuts } from './organisms/useNewCryptDialog';
 import { listenForShortcuts, shortcutKey } from './useShortcuts';
 
-const inside = (busy: boolean) => ({ closest: () => (busy ? {} : null) });
+/** A target inside a text field, inside a menu or dialog, or on the page. */
+const target = (where: 'field' | 'overlay' | 'page') =>
+  ({
+    closest: (selector: string) =>
+      (where === 'field' && selector.includes('input')) || (where === 'overlay' && selector.includes('dialog')) ? {} : null,
+  }) as unknown as EventTarget;
+
 const press = (key: string, extra: Partial<Parameters<typeof shortcutKey>[0]> = {}) =>
-  shortcutKey({ key, metaKey: false, ctrlKey: false, altKey: false, target: inside(false) as unknown as EventTarget, ...extra });
+  shortcutKey({ key, code: '', metaKey: false, ctrlKey: false, altKey: false, target: target('page'), ...extra });
 
 describe('shortcutKey', () => {
   it('reads N (either case) and / on the page', () => {
@@ -13,20 +19,31 @@ describe('shortcutKey', () => {
     expect(press('/')).toBe('/');
   });
 
-  it('ignores keys with a modifier, so ⌘K, ⌘O and ⌘D stay free', () => {
-    expect(press('k', { metaKey: true })).toBeNull();
-    expect(press('n', { ctrlKey: true })).toBeNull();
-    expect(press('d', { altKey: true })).toBeNull();
+  it('reads ⌘ and Ctrl as "mod", so ⌘N never counts as N', () => {
+    expect(press('k', { metaKey: true })).toBe('mod+k');
+    expect(press('n', { ctrlKey: true })).toBe('mod+n');
   });
 
-  it('ignores keys typed into a field or pressed inside a menu or dialog', () => {
-    expect(press('n', { target: inside(true) as unknown as EventTarget })).toBeNull();
+  it('reads Alt from the physical key, since Alt+D types "∂" on a Mac', () => {
+    expect(press('∂', { altKey: true, code: 'KeyD' })).toBe('alt+d');
+    expect(press('–', { altKey: true, code: 'Minus' })).toBeNull();
+  });
+
+  it('ignores single keys typed into a field, but not ⌘D or Alt+D', () => {
+    expect(press('n', { target: target('field') })).toBeNull();
+    expect(press('d', { metaKey: true, target: target('field') })).toBe('mod+d');
+    expect(press('∂', { altKey: true, code: 'KeyD', target: target('field') })).toBe('alt+d');
+  });
+
+  it('ignores every key pressed inside a menu or dialog', () => {
+    expect(press('n', { target: target('overlay') })).toBeNull();
+    expect(press('d', { metaKey: true, target: target('overlay') })).toBeNull();
   });
 });
 
 /** A keydown as the document would see it. */
 function keydown(key: string, extra: Record<string, unknown> = {}) {
-  return Object.assign(new Event('keydown', { cancelable: true }), { key, metaKey: false, ctrlKey: false, altKey: false, ...extra });
+  return Object.assign(new Event('keydown', { cancelable: true }), { key, code: '', metaKey: false, ctrlKey: false, altKey: false, ...extra });
 }
 
 describe('the N shortcut (Home and the crypt shell share it)', () => {

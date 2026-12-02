@@ -6,6 +6,7 @@ import {
   getCryptRoute,
   listCryptsRoute,
   listRecentRoute,
+  lookupRoute,
   searchBooksRoute,
   updateCryptRoute,
 } from './crypt';
@@ -27,6 +28,7 @@ const routes = [
   updateCryptRoute,
   deleteCryptRoute,
   askRoute,
+  lookupRoute,
 ] as const;
 
 /** Handlers are placeholders; only the schemas matter. */

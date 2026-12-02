@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { askResultSchema } from './crypt';
+import { askResultSchema, lookupResultSchema } from './crypt';
 import { meResponseSchema } from './me';
 import { buildOpenApiDocument } from './openapi';
 
@@ -14,8 +14,14 @@ describe('contract', () => {
     expect(() => askResultSchema.parse({ kind: 'answer', note, furtherReading: [] })).toThrow();
   });
 
+  it('keeps not-found a bare result, and never counts a found word as no words', () => {
+    expect(() => lookupResultSchema.parse({ kind: 'not_found', entry: null })).toThrow();
+    const entry = { id: 'v', cryptId: 'c', headword: 'w', partOfSpeech: 'noun', pronunciation: null, definition: 'D.', source: 'S' };
+    expect(() => lookupResultSchema.parse({ kind: 'entry', entry, wordCount: 0 })).toThrow();
+  });
+
   it('versions every path under /v1', () => {
     const paths = Object.keys(buildOpenApiDocument().paths ?? {}).sort();
-    expect(paths).toEqual(['/v1/books', '/v1/crypts', '/v1/crypts/{cryptId}', '/v1/crypts/{cryptId}/ask', '/v1/crypts/{cryptId}/recent', '/v1/health', '/v1/me', '/v1/me/ai', '/v1/me/ai/test']);
+    expect(paths).toEqual(['/v1/books', '/v1/crypts', '/v1/crypts/{cryptId}', '/v1/crypts/{cryptId}/ask', '/v1/crypts/{cryptId}/lookup', '/v1/crypts/{cryptId}/recent', '/v1/health', '/v1/me', '/v1/me/ai', '/v1/me/ai/test']);
   });
 });

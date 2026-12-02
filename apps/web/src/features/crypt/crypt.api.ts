@@ -1,7 +1,7 @@
-import type { AskErrorCode, AskResult, CryptDetail, RecentNote, UpdateCryptBody } from '@crypt/contract';
+import type { AskErrorCode, AskResult, CryptDetail, LookupResult, RecentNote, UpdateCryptBody } from '@crypt/contract';
 import { mutationOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { cryptsQuery, patchCrypt, removeCrypt, updateCryptList } from '../../shared/crypts.api';
-import { answer, cryptCounts, fakeLatency, modelErrorMessage, recentNotes } from '../../shared/fixtures';
+import { answer, cryptCounts, dictionary, fakeLatency, modelErrorMessage, recentNotes } from '../../shared/fixtures';
 
 const cryptKey = (cryptId: string) => ['crypts', cryptId];
 const recentKey = (cryptId: string) => [...cryptKey(cryptId), 'recent'];
@@ -115,4 +115,44 @@ export function askMutation(queryClient: QueryClient, cryptId: string) {
 
 export function useAsk(cryptId: string) {
   return useMutation(askMutation(useQueryClient(), cryptId));
+}
+
+// FAKE: the words saved by this session's lookups (headword to entry id), per client and crypt, so looking a word up
+// again doesn't count it twice. The API knows this from the vocabulary table.
+const savedWords = new WeakMap<QueryClient, Map<string, Map<string, string>>>();
+
+function savedIn(queryClient: QueryClient, cryptId: string) {
+  const byCrypt = savedWords.get(queryClient) ?? new Map<string, Map<string, string>>();
+  savedWords.set(queryClient, byCrypt);
+  const saved = byCrypt.get(cryptId) ?? new Map<string, string>();
+  byCrypt.set(cryptId, saved);
+  return saved;
+}
+
+/** Looks a word up. A found word is saved to the crypt's vocabulary, and the crypt's word count follows. */
+export function lookupMutation(queryClient: QueryClient, cryptId: string) {
+  return mutationOptions({
+    // FAKE: see docs/INTEGRATION.md. Becomes api.POST('/v1/crypts/{cryptId}/lookup', { body: { word } }).
+    mutationFn: async (word: string): Promise<LookupResult> => {
+      await fakeLatency(150);
+      const found = dictionary.find((entry) => entry.headword.toLowerCase() === word.trim().toLowerCase());
+      if (!found) return { kind: 'not_found' };
+      const saved = savedIn(queryClient, cryptId);
+      const before =
+        queryClient.getQueryData<CryptDetail | null>(cryptKey(cryptId))?.wordCount ?? cryptCounts[cryptId]?.wordCount ?? 0;
+      const id = saved.get(found.headword);
+      if (id) return { kind: 'entry', entry: { ...found, id, cryptId }, wordCount: before };
+      const entry = { ...found, id: crypto.randomUUID(), cryptId };
+      saved.set(found.headword, entry.id);
+      return { kind: 'entry', entry, wordCount: before + 1 };
+    },
+    onSuccess: (result) => {
+      if (result.kind !== 'entry') return;
+      queryClient.setQueryData<CryptDetail | null>(cryptKey(cryptId), (crypt) => crypt && { ...crypt, wordCount: result.wordCount });
+    },
+  });
+}
+
+export function useLookup(cryptId: string) {
+  return useMutation(lookupMutation(useQueryClient(), cryptId));
 }

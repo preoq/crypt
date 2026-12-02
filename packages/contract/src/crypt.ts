@@ -238,3 +238,51 @@ export const askRoute = createRoute({
     502: askErrorResponse('model_error: the model did not answer'),
   },
 });
+
+/** A word saved to a crypt's vocabulary by a dictionary lookup. */
+export const vocabEntrySchema = z
+  .object({
+    id: z.string(),
+    cryptId: z.string(),
+    headword: z.string(),
+    partOfSpeech: z.string(),
+    /** Respelled ("KWER-uh-lus"); null when the dictionary gives none. */
+    pronunciation: z.string().nullable(),
+    definition: z.string(),
+    /** The dictionary the entry came from. */
+    source: z.string(),
+  })
+  .openapi('VocabEntry');
+export type VocabEntry = z.infer<typeof vocabEntrySchema>;
+
+export const lookupBodySchema = z.object({ word: z.string().trim().min(1).max(100) }).openapi('LookupBody');
+
+/**
+ * A found word, saved to the crypt's vocabulary, with the crypt's word count after saving it (a word already saved
+ * isn't counted again); or not found, which is a result and not an error, so a 404 keeps meaning "no such crypt".
+ */
+export const lookupResultSchema = z
+  .discriminatedUnion('kind', [
+    z.object({ kind: z.literal('entry'), entry: vocabEntrySchema, wordCount: z.number().int().min(1) }),
+    z.strictObject({ kind: z.literal('not_found') }),
+  ])
+  .openapi('LookupResult');
+export type LookupResult = z.infer<typeof lookupResultSchema>;
+
+export const lookupRoute = createRoute({
+  method: 'post',
+  path: '/v1/crypts/{cryptId}/lookup',
+  operationId: 'lookUpWord',
+  summary: "Look up a word in the dictionary; a found word is saved to the crypt's vocabulary",
+  security: [{ cookieAuth: [] }],
+  request: {
+    params: cryptParams,
+    body: { required: true, content: { 'application/json': { schema: lookupBodySchema } } },
+  },
+  responses: {
+    200: { description: 'The entry, or not found', content: { 'application/json': { schema: lookupResultSchema } } },
+    400: errorResponse('Missing or too long word'),
+    401: errorResponse('Not signed in'),
+    404: errorResponse('No such crypt for this user'),
+  },
+});

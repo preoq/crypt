@@ -1,9 +1,9 @@
-import type { AskResult, CryptDetail, RecentNote } from '@crypt/contract';
+import type { AskResult, CryptDetail, LookupResult, RecentNote } from '@crypt/contract';
 import { MutationObserver, QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cryptsQuery } from '../../shared/crypts.api';
 import { crypts, recentNotes } from '../../shared/fixtures';
-import { askMutation, AskError } from './crypt.api';
+import { askMutation, AskError, lookupMutation } from './crypt.api';
 
 const eden: CryptDetail = { ...crypts[0]!, wordCount: 10, readingCount: 4 };
 
@@ -84,5 +84,56 @@ describe('askMutation (fake)', () => {
     const before = counts(client);
     expect(await ask(client, '!limit')).toMatchObject({ code: 'limit_reached' });
     expect(counts(client)).toEqual(before);
+  });
+});
+
+/** Runs the lookup mutation as the page does, through the 150 ms the fake takes. */
+async function lookUp(client: QueryClient, word: string, cryptId = 'eoe') {
+  const observer = new MutationObserver(client, lookupMutation(client, cryptId));
+  const pending = observer.mutate(word);
+  await vi.advanceTimersByTimeAsync(150);
+  return pending;
+}
+
+const wordCount = (client: QueryClient, cryptId = 'eoe') => client.getQueryData<CryptDetail>(['crypts', cryptId])?.wordCount;
+
+describe('lookupMutation (fake)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('finds "querulous", ignoring case, saves it, and counts it: 10 words become 11', async () => {
+    const client = loadedClient();
+    const result = await lookUp(client, '  Querulous ');
+    expect(result).toMatchObject({
+      kind: 'entry',
+      entry: { headword: 'querulous', partOfSpeech: 'adjective', pronunciation: 'KWER-uh-lus', cryptId: 'eoe' },
+      wordCount: 11,
+    });
+    expect(wordCount(client)).toBe(11);
+  });
+
+  it('doesn’t count a word looked up again, and returns the same saved entry', async () => {
+    const client = loadedClient();
+    const first = await lookUp(client, 'querulous');
+    const again: LookupResult = await lookUp(client, 'QUERULOUS');
+    expect(again).toMatchObject({ kind: 'entry', wordCount: 11 });
+    if (first.kind !== 'entry' || again.kind !== 'entry') throw new Error('expected entries');
+    expect(again.entry.id).toBe(first.entry.id);
+    expect(wordCount(client)).toBe(11);
+    expect(await lookUp(client, 'wanton')).toMatchObject({ kind: 'entry', wordCount: 12 });
+  });
+
+  it('returns not found for an unknown word, and changes no count', async () => {
+    const client = loadedClient();
+    expect(await lookUp(client, 'xyz')).toEqual({ kind: 'not_found' });
+    expect(wordCount(client)).toBe(10);
+  });
+
+  it('counts words per crypt', async () => {
+    const client = loadedClient();
+    client.setQueryData(['crypts', 'dune'], { ...crypts[1]!, wordCount: 6, readingCount: 0 });
+    await lookUp(client, 'querulous');
+    expect(await lookUp(client, 'querulous', 'dune')).toMatchObject({ kind: 'entry', wordCount: 7 });
+    expect(wordCount(client)).toBe(11);
   });
 });

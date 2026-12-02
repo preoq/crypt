@@ -157,6 +157,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/crypts/{cryptId}/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look up a word in the dictionary; a found word is saved to the crypt's vocabulary */
+        post: operations["lookUpWord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -292,6 +309,27 @@ export interface components {
         AskErrorCode: "model_error" | "limit_reached";
         AskBody: {
             question: string;
+        };
+        LookupResult: {
+            /** @enum {string} */
+            kind: "entry";
+            entry: components["schemas"]["VocabEntry"];
+            wordCount: number;
+        } | {
+            /** @enum {string} */
+            kind: "not_found";
+        };
+        VocabEntry: {
+            id: string;
+            cryptId: string;
+            headword: string;
+            partOfSpeech: string;
+            pronunciation: string | null;
+            definition: string;
+            source: string;
+        };
+        LookupBody: {
+            word: string;
         };
     };
     responses: never;
@@ -833,6 +871,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AskErrorResponse"];
+                };
+            };
+        };
+    };
+    lookUpWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cryptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LookupBody"];
+            };
+        };
+        responses: {
+            /** @description The entry, or not found */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookupResult"];
+                };
+            };
+            /** @description Missing or too long word */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No such crypt for this user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

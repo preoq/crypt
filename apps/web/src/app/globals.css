@@ -51,6 +51,8 @@
   --text-label-l--letter-spacing: 0.12em;
   --shadow-hard: 5px 5px 0 0 var(--color-ink);
   --shadow-hard-pressed: 3px 3px 0 0 var(--color-ink);
+  /* Dictionary mode's ask box. */
+  --shadow-hard-accent: 5px 5px 0 0 var(--color-accent);
   --animate-caret: caret 1s steps(1) infinite;
 
   @keyframes caret {
