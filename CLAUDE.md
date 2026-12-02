@@ -56,6 +56,7 @@ Monorepo: pnpm workspaces. `apps/api`, `apps/web`, `packages/contract`. A new wo
 - Named exports only; default exports only for Next pages and layouts.
 - Tests sit next to the code (`*.test.ts`). Every bug fix gets a regression test. Every new endpoint gets tests for the happy path, auth failure, validation failure and another user's data returning 404.
 - Never commit secrets. `.env*` stays out of git; only `.env.example` (names, no values) is committed.
+- Maintain an `INTEGRATION.md` inside the `docs` directory whenever you're working on any frontend component of page or section that requires integration with the backend and for now for convenience we're seeding it with fake data. This is to ensure that the integration is tested and documented for future reference.
 
 ## Product rules that bind future work
 
@@ -77,3 +78,4 @@ Commands are in `README.md`. A task is done only when:
 - [ ] No new file, dependency, export or env var exists that the change does not use.
 - [ ] Nothing is duplicated; the README layout still matches the tree.
 - [ ] No secrets, and no user text in logs.
+- [ ] The `INTEGRATION.md` is updated for any new or changed frontend component that requires integration with the backend.
