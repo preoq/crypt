@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useToast } from '../../../shared/molecules/useToast';
 import { useShortcuts } from '../../../shared/useShortcuts';
 import { forgetCrypt, useCrypt, useDeleteCrypt, useRecentNotes, useUpdateCrypt } from '../crypt.api';
+import { useCryptAnswer } from '../organisms/useCryptAnswer';
 
 type CryptView = 'skeleton' | 'missing' | 'rename' | 'idle';
 
@@ -21,7 +22,7 @@ export function renamedTitle(value: string, current: string): string | null {
   return title === '' || title === current ? null : title;
 }
 
-/** The crypt page: its data, inline rename, mark as done, delete, and / to focus the ask box. */
+/** The crypt page: its data, asking (S4), inline rename, mark as done, delete, and / to focus the ask box. */
 export function useCryptPage(cryptId: string) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -36,6 +37,7 @@ export function useCryptPage(cryptId: string) {
   const menuRef = useRef<HTMLButtonElement>(null);
   const wasRenaming = useRef(false);
   const deleted = useRef(false);
+  const answer = useCryptAnswer(cryptId, askRef);
 
   useShortcuts({ '/': () => askRef.current?.focus() });
 
@@ -82,6 +84,7 @@ export function useCryptPage(cryptId: string) {
     recent,
     view: cryptView(crypt, recent, renaming),
     askRef,
+    answer,
     menuRef,
     startRename: () => setRenaming(true),
     cancelRename: () => setRenaming(false),

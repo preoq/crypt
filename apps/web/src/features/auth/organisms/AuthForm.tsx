@@ -3,6 +3,7 @@
 import { Button } from '../../../shared/atoms/Button';
 import { ErrorText } from '../../../shared/atoms/ErrorText';
 import { FormField } from '../../../shared/molecules/FormField';
+import { textLink } from '../../../shared/textLink';
 import { useAuthForm, type AuthMode, type SocialProvider } from './useAuthForm';
 
 const MODES: { value: AuthMode; label: string }[] = [
@@ -93,7 +94,7 @@ export function AuthForm() {
         <button
           type="button"
           onClick={() => switchMode(signIn ? 'sign-up' : 'sign-in')}
-          className="underline decoration-1 underline-offset-3 hover:decoration-2"
+          className={textLink}
         >
           {signIn ? 'Sign up' : 'Log in'}
         </button>

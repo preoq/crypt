@@ -140,6 +140,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/crypts/{cryptId}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask about the book: a sourced answer saved as a note, or unverified */
+        post: operations["askQuestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -231,6 +248,50 @@ export interface components {
         UpdateCryptBody: {
             title?: string;
             done?: boolean;
+        };
+        AskResult: {
+            /** @enum {string} */
+            kind: "answer";
+            note: components["schemas"]["AiNote"];
+            furtherReading: components["schemas"]["ReadingSuggestion"][];
+        } | {
+            /** @enum {string} */
+            kind: "unverified";
+        };
+        AiNote: {
+            id: string;
+            question: string;
+            title: string;
+            type: components["schemas"]["AiNoteType"];
+            body: string;
+            sources: components["schemas"]["Source"][];
+        };
+        /** @enum {string} */
+        AiNoteType: "WORD" | "PERSON" | "PLACE" | "IDEA";
+        Source: {
+            /** Format: uri */
+            url: string;
+            title: string;
+            span: string;
+        };
+        ReadingSuggestion: {
+            title: string;
+            /** Format: uri */
+            url: string;
+            line: string;
+            cover: components["schemas"]["Cover"];
+            initials: string;
+        };
+        AskErrorResponse: {
+            error: {
+                code: components["schemas"]["AskErrorCode"];
+                message: string;
+            };
+        };
+        /** @enum {string} */
+        AskErrorCode: "model_error" | "limit_reached";
+        AskBody: {
+            question: string;
         };
     };
     responses: never;
@@ -701,6 +762,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    askQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cryptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskBody"];
+            };
+        };
+        responses: {
+            /** @description The answer, or unverified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskResult"];
+                };
+            };
+            /** @description Missing or too long question */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No such crypt for this user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description limit_reached: this month’s asks are used up */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskErrorResponse"];
+                };
+            };
+            /** @description model_error: the model did not answer */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskErrorResponse"];
                 };
             };
         };

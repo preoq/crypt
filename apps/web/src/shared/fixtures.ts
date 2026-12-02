@@ -1,4 +1,4 @@
-import type { Book, Crypt, RecentNote } from '@crypt/contract';
+import type { AiNote, Book, Crypt, ReadingSuggestion, RecentNote } from '@crypt/contract';
 
 // Fake data for hooks marked // FAKE (see docs/INTEGRATION.md). Only *.api.ts files import this.
 
@@ -53,6 +53,35 @@ export const recentNotes: Record<string, RecentNote[]> = {
     { noteId: 'n2', title: 'Salinas Valley', gloss: 'where Steinbeck grew up, and where the book is set.' },
   ],
 };
+
+/** The prototype's answer (S4). The fake ask returns it for any ordinary question, with that question and a new id. */
+export const answer: { note: Omit<AiNote, 'id' | 'question'>; furtherReading: ReadingSuggestion[] } = {
+  note: {
+    title: 'Cain and Abel',
+    type: 'PERSON',
+    body: 'Adam and Eve’s first two sons. Cain farms; Abel keeps sheep. God accepts Abel’s offering but not Cain’s, and Cain kills his brother. Marked and sent to the land of Nod, “on the east of Eden”, he gives the novel its name.',
+    sources: [{ url: 'https://www.kingjamesbibleonline.org/Genesis-Chapter-4/', title: 'Genesis', span: '4:1–16' }],
+  },
+  furtherReading: [
+    {
+      title: 'Genesis 4 (King James Version)',
+      url: 'https://www.kingjamesbibleonline.org/Genesis-Chapter-4/',
+      line: 'The original sixteen verses. A five-minute read.',
+      cover: 'brown',
+      initials: 'Gen.',
+    },
+    {
+      title: 'Paradise Lost, Book XI',
+      url: 'https://www.gutenberg.org/ebooks/26',
+      line: 'Milton has the angel Michael show Adam the first murder.',
+      cover: 'slate',
+      initials: 'P.L.',
+    },
+  ],
+};
+
+/** The safe message a fake model error carries (the prototype's copy). */
+export const modelErrorMessage = 'The model didn’t answer: your Anthropic key was refused. Nothing was saved.';
 
 /** The model a fake key test reports for a key that passes. */
 export const testedKeyModel = 'Claude Sonnet';

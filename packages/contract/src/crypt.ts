@@ -165,3 +165,76 @@ export const deleteCryptRoute = createRoute({
     404: errorResponse('No such crypt for this user'),
   },
 });
+
+/** Where an answer's claim comes from: the cited work, a link to it, and the passage cited (for example "4:1–16"). */
+export const sourceSchema = z.object({ url: z.url(), title: z.string(), span: z.string() }).openapi('Source');
+export type Source = z.infer<typeof sourceSchema>;
+
+export const aiNoteTypeSchema = z.enum(['WORD', 'PERSON', 'PLACE', 'IDEA']).openapi('AiNoteType');
+
+/** A saved AI answer. It always cites a source: an answer without one is never saved (CLAUDE.md product rule 2). */
+export const aiNoteSchema = z
+  .object({
+    id: z.string(),
+    question: z.string(),
+    title: z.string(),
+    type: aiNoteTypeSchema,
+    /** Markdown. */
+    body: z.string(),
+    sources: z.array(sourceSchema).min(1),
+  })
+  .openapi('AiNote');
+export type AiNote = z.infer<typeof aiNoteSchema>;
+
+/** An optional reading suggestion that comes with an answer; not saved unless the reader keeps it. */
+export const readingSuggestionSchema = z
+  .object({ title: z.string(), url: z.url(), line: z.string(), cover: coverSchema, initials: z.string() })
+  .openapi('ReadingSuggestion');
+export type ReadingSuggestion = z.infer<typeof readingSuggestionSchema>;
+
+export const askBodySchema = z.object({ question: z.string().trim().min(1).max(500) }).openapi('AskBody');
+
+/** A sourced answer, saved as a note; or "Couldn't verify this", which carries no answer text and saves nothing. */
+export const askResultSchema = z
+  .discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('answer'),
+      note: aiNoteSchema,
+      furtherReading: z.array(readingSuggestionSchema).max(2),
+    }),
+    z.strictObject({ kind: z.literal('unverified') }),
+  ])
+  .openapi('AskResult');
+export type AskResult = z.infer<typeof askResultSchema>;
+
+export const askErrorCodeSchema = z.enum(['model_error', 'limit_reached']).openapi('AskErrorCode');
+export type AskErrorCode = z.infer<typeof askErrorCodeSchema>;
+
+/** The model failed (502) or the month's asks are used up (429). The message is safe to show; nothing was saved. */
+const askErrorResponseSchema = z
+  .object({ error: z.object({ code: askErrorCodeSchema, message: z.string() }) })
+  .openapi('AskErrorResponse');
+const askErrorResponse = (description: string) => ({
+  description,
+  content: { 'application/json': { schema: askErrorResponseSchema } },
+});
+
+export const askRoute = createRoute({
+  method: 'post',
+  path: '/v1/crypts/{cryptId}/ask',
+  operationId: 'askQuestion',
+  summary: 'Ask about the book: a sourced answer saved as a note, or unverified',
+  security: [{ cookieAuth: [] }],
+  request: {
+    params: cryptParams,
+    body: { required: true, content: { 'application/json': { schema: askBodySchema } } },
+  },
+  responses: {
+    200: { description: 'The answer, or unverified', content: { 'application/json': { schema: askResultSchema } } },
+    400: errorResponse('Missing or too long question'),
+    401: errorResponse('Not signed in'),
+    404: errorResponse('No such crypt for this user'),
+    429: askErrorResponse('limit_reached: this month’s asks are used up'),
+    502: askErrorResponse('model_error: the model did not answer'),
+  },
+});
