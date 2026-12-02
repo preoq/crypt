@@ -1,5 +1,6 @@
 import type { CryptDetail, RecentNote } from '@crypt/contract';
 import Link from 'next/link';
+import { textLink } from '../../../shared/textLink';
 
 const hint = 'mt-6 text-left text-small leading-normal text-ink-quiet';
 
@@ -19,7 +20,7 @@ export function RecentNotes({ crypt, notes }: { crypt: CryptDetail; notes: Recen
           <li key={note.noteId} className="text-small leading-[1.75] text-ink-quiet">
             <Link
               href={`/crypts/${crypt.id}/notes/${note.noteId}`}
-              className="text-ink underline decoration-1 underline-offset-3 hover:decoration-2"
+              className={`text-ink ${textLink}`}
             >
               {note.title}
             </Link>{' '}

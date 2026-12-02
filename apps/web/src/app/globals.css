@@ -6,6 +6,8 @@
   --color-surface: #fbf8f1;
   --color-ink: #1b1a16;
   --color-ink-quiet: #5e584c;
+  /* Non-text only (the disabled submit arrow). */
+  --color-ink-faint: #86827d;
   --color-rule: #ccc4b7;
   --color-accent: #a93d28;
   --color-disabled: #a59e90;

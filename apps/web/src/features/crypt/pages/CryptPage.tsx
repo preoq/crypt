@@ -7,18 +7,36 @@ import { plural } from '../../../shared/plural';
 import { AppShell } from '../../../shared/templates/AppShell';
 import { CryptTools } from '../molecules/CryptTools';
 import { AskBox } from '../organisms/AskBox';
+import { CryptAnswer } from '../organisms/CryptAnswer';
 import { CryptHeader } from '../organisms/CryptHeader';
 import { CryptMenu } from '../organisms/CryptMenu';
 import { CryptSkeleton } from '../organisms/CryptSkeleton';
 import { RecentNotes } from '../organisms/RecentNotes';
 import { useCryptPage } from './useCryptPage';
 
-/** S3: the crypt page. Skeleton, idle, zero notes and rename are states of this one page. */
+/** S3 and S4: the crypt page. Skeleton, idle, zero notes, rename and answering are states of this one page. */
 export function CryptPage() {
   const { cryptId } = useParams<{ cryptId: string }>();
   const page = useCryptPage(cryptId);
   const { crypt, recent, view } = page;
+  const answer = page.answer.state;
   if (view === 'missing') notFound();
+
+  function header(docked: boolean) {
+    return (
+      crypt && (
+        <CryptHeader
+          crypt={crypt}
+          docked={docked}
+          renaming={view === 'rename'}
+          onSave={page.saveRename}
+          onCancel={page.cancelRename}
+        />
+      )
+    );
+  }
+
+  const askBox = <AskBox inputRef={page.askRef} onAsk={page.answer.ask} limited={answer.phase === 'limit'} />;
 
   return (
     <AppShell
@@ -36,23 +54,34 @@ export function CryptPage() {
         )
       }
     >
-      <div aria-busy={view === 'skeleton' || undefined} className="mx-auto w-160 pt-42.5 text-center">
-        {crypt && recent && view !== 'skeleton' ? (
-          <>
-            <CryptHeader
-              crypt={crypt}
-              renaming={view === 'rename'}
-              onSave={page.saveRename}
-              onCancel={page.cancelRename}
-            />
-            <CryptTools cryptId={cryptId} />
-            <AskBox inputRef={page.askRef} />
-            <RecentNotes crypt={crypt} notes={recent} />
-          </>
-        ) : (
-          <CryptSkeleton />
-        )}
-      </div>
+      {crypt && recent && view !== 'skeleton' && answer.phase !== 'idle' ? (
+        // S4: the title docks at the top, the answer fills the column, the ask box docks at the bottom.
+        <div className="flex min-h-screen flex-col">
+          <div className="mx-auto w-160">
+            <div className="pt-12 text-center">
+              {header(true)}
+              <CryptTools cryptId={cryptId} className="mt-4" />
+            </div>
+            <CryptAnswer cryptId={cryptId} answer={answer} onRetry={page.answer.retry} />
+          </div>
+          <div className="sticky bottom-0 mt-auto bg-linear-to-t from-paper from-75% to-transparent pt-6 pb-8">
+            <div className="mx-auto w-160">{askBox}</div>
+          </div>
+        </div>
+      ) : (
+        <div aria-busy={view === 'skeleton' || undefined} className="mx-auto w-160 pt-42.5 text-center">
+          {crypt && recent && view !== 'skeleton' ? (
+            <>
+              {header(false)}
+              <CryptTools cryptId={cryptId} className="mt-6 mb-12" />
+              {askBox}
+              <RecentNotes crypt={crypt} notes={recent} />
+            </>
+          ) : (
+            <CryptSkeleton />
+          )}
+        </div>
+      )}
       {crypt && (
         <ConfirmDialog
           open={page.confirmingDelete}

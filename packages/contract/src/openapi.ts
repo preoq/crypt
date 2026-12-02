@@ -1,5 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import {
+  askRoute,
   createCryptRoute,
   deleteCryptRoute,
   getCryptRoute,
@@ -25,6 +26,7 @@ const routes = [
   listRecentRoute,
   updateCryptRoute,
   deleteCryptRoute,
+  askRoute,
 ] as const;
 
 /** Handlers are placeholders; only the schemas matter. */

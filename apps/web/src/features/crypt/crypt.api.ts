@@ -1,9 +1,13 @@
-import type { CryptDetail, RecentNote, UpdateCryptBody } from '@crypt/contract';
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import type { AskErrorCode, AskResult, CryptDetail, RecentNote, UpdateCryptBody } from '@crypt/contract';
+import { mutationOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { cryptsQuery, patchCrypt, removeCrypt, updateCryptList } from '../../shared/crypts.api';
-import { cryptCounts, fakeLatency, recentNotes } from '../../shared/fixtures';
+import { answer, cryptCounts, fakeLatency, modelErrorMessage, recentNotes } from '../../shared/fixtures';
 
 const cryptKey = (cryptId: string) => ['crypts', cryptId];
+const recentKey = (cryptId: string) => [...cryptKey(cryptId), 'recent'];
+
+/** Recent shows the latest three notes (PRD F5). */
+const RECENT_LENGTH = 3;
 
 /** Drops a deleted crypt's own queries (detail, recent). Call once its page has gone, or it would 404 in place. */
 export const forgetCrypt = (queryClient: QueryClient, cryptId: string) =>
@@ -26,12 +30,14 @@ export function useCrypt(cryptId: string) {
 /** The latest AI notes in a crypt, newest first. */
 export function useRecentNotes(cryptId: string) {
   return useQuery({
-    queryKey: [...cryptKey(cryptId), 'recent'],
+    queryKey: recentKey(cryptId),
     // FAKE: see docs/INTEGRATION.md. Becomes api.GET('/v1/crypts/{cryptId}/recent') returning data.notes.
     queryFn: async (): Promise<RecentNote[]> => {
       await fakeLatency(500);
       return recentNotes[cryptId] ?? [];
     },
+    // While fake, the cache holds this session's answers: a refetch would drop them.
+    staleTime: Infinity,
   });
 }
 
@@ -56,4 +62,57 @@ export function useDeleteCrypt(cryptId: string) {
     mutationFn: async () => undefined,
     onSuccess: () => updateCryptList(queryClient, (list) => removeCrypt(list, cryptId)),
   });
+}
+
+/** Why an ask failed: the model didn't answer, or this month's asks are used up. The message is safe to show. */
+export class AskError extends Error {
+  constructor(
+    readonly code: AskErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'AskError';
+  }
+}
+
+/** Any failure as an AskError; one the API didn't type (a dropped connection) reads as the model not answering. */
+export const toAskError = (error: unknown) =>
+  error instanceof AskError ? error : new AskError('model_error', 'The model didn’t answer. Nothing was saved.');
+
+/** Asks about the book. A sourced answer is a new note: it counts in the crypt and the sidebar and leads Recent. */
+export function askMutation(queryClient: QueryClient, cryptId: string) {
+  return mutationOptions({
+    // FAKE: see docs/INTEGRATION.md. Becomes api.POST('/v1/crypts/{cryptId}/ask', { body: { question } }), a 429 or
+    // 502 thrown as AskError. The magic words below go with it.
+    mutationFn: async (question: string): Promise<AskResult> => {
+      await fakeLatency(900);
+      if (question.startsWith('!unverified')) return { kind: 'unverified' };
+      if (question.startsWith('!model-error')) throw new AskError('model_error', modelErrorMessage);
+      if (question.startsWith('!limit')) throw new AskError('limit_reached', 'This month’s asks are used up.');
+      const note = { ...answer.note, id: crypto.randomUUID(), question };
+      return { kind: 'answer', note, furtherReading: answer.furtherReading };
+    },
+    onSuccess: async (result) => {
+      if (result.kind !== 'answer') return;
+      const { note } = result;
+      // FAKE: the gloss (the body's first sentence) should come from the API, as in GET /recent.
+      const gloss = note.body.split(/(?<=[.!?])\s/)[0] ?? note.body;
+      queryClient.setQueryData<RecentNote[]>(
+        recentKey(cryptId),
+        (recent) => recent && [{ noteId: note.id, title: note.title, gloss }, ...recent].slice(0, RECENT_LENGTH),
+      );
+      queryClient.setQueryData<CryptDetail | null>(
+        cryptKey(cryptId),
+        (crypt) => crypt && { ...crypt, noteCount: crypt.noteCount + 1 },
+      );
+      await updateCryptList(queryClient, (list) => {
+        const crypt = list.find((c) => c.id === cryptId);
+        return crypt ? patchCrypt(list, cryptId, { noteCount: crypt.noteCount + 1 }) : list;
+      });
+    },
+  });
+}
+
+export function useAsk(cryptId: string) {
+  return useMutation(askMutation(useQueryClient(), cryptId));
 }
