@@ -1,12 +1,13 @@
-import type { AiNote, AskResult, ReadingSuggestion } from '@crypt/contract';
+import type { AiNote, AskResult, LookupResult, ReadingSuggestion, VocabEntry } from '@crypt/contract';
 import { useEffect, useReducer, useRef, type RefObject } from 'react';
-import { toAskError, useAsk } from '../crypt.api';
+import { toAskError, useAsk, useLookup } from '../crypt.api';
 
 type Answer = { note: AiNote; furtherReading: ReadingSuggestion[] };
 
 /** The answer area: idle (S3), then thinking, streaming and done, or unverified, model-error or limit (S4). */
 export type AnswerState =
-  | { phase: 'idle' }
+  /** limited: the month's asks ran out, then the limit notice was put away for dictionary mode. */
+  | { phase: 'idle'; limited?: true }
   | { phase: 'thinking'; question: string }
   | ({ phase: 'streaming'; question: string; words: number } & Answer)
   | ({ phase: 'done'; question: string } & Answer)
@@ -19,7 +20,9 @@ export type AnswerEvent =
   | { type: 'result'; result: AskResult }
   | { type: 'fail'; code: 'model_error' | 'limit_reached'; message: string }
   | { type: 'word' }
-  | { type: 'finish' };
+  | { type: 'finish' }
+  /** Put the shown answer away (dictionary mode turned on); a reached limit stays reached. */
+  | { type: 'dismiss' };
 
 export const idleAnswer: AnswerState = { phase: 'idle' };
 
@@ -30,7 +33,7 @@ const DONE_MS = 250;
 export const bodyWords = (body: string) => body.split(' ');
 
 /** Once the month's asks are used up, the ask box takes no more questions this session. */
-export const canAsk = (state: AnswerState) => state.phase !== 'limit';
+export const canAsk = (state: AnswerState) => state.phase !== 'limit' && !(state.phase === 'idle' && state.limited);
 
 /** The question Try again asks again, or null when there is nothing to retry. */
 export const retryQuestion = (state: AnswerState) => (state.phase === 'model-error' ? state.question : null);
@@ -57,14 +60,67 @@ export function answerReducer(state: AnswerState, event: AnswerEvent): AnswerSta
       const { words: _words, ...answer } = state;
       return { ...answer, phase: 'done' };
     }
+    case 'dismiss':
+      return canAsk(state) ? idleAnswer : { phase: 'idle', limited: true };
   }
 }
 
-/** Asks, reveals the answer word by word, and keeps focus in the ask box. A newer question wins over a slower one. */
+/** Dictionary mode (S5): off (asking), or on with nothing looked up, a lookup in flight, a found word, or not found. */
+export type LookupState =
+  | { phase: 'off' }
+  | { phase: 'ready' }
+  | { phase: 'looking'; word: string }
+  | { phase: 'entry'; entry: VocabEntry; wordCount: number }
+  | { phase: 'not-found'; word: string };
+
+export type LookupEvent =
+  | { type: 'toggle' }
+  | { type: 'lookup'; word: string }
+  | { type: 'result'; result: LookupResult }
+  /** The lookup failed: the prototype has no state for it, so the card goes and the typed word stays. */
+  | { type: 'fail' };
+
+export const dictionaryOff: LookupState = { phase: 'off' };
+
+export function lookupReducer(state: LookupState, event: LookupEvent): LookupState {
+  switch (event.type) {
+    case 'toggle':
+      return state.phase === 'off' ? { phase: 'ready' } : dictionaryOff;
+    case 'lookup':
+      // Off, nothing to look up in; looking, a second submit is ignored.
+      return state.phase === 'off' || state.phase === 'looking' ? state : { phase: 'looking', word: event.word };
+    case 'result':
+      if (state.phase !== 'looking') return state;
+      return event.result.kind === 'entry'
+        ? { phase: 'entry', entry: event.result.entry, wordCount: event.result.wordCount }
+        : { phase: 'not-found', word: state.word };
+    case 'fail':
+      return state.phase === 'looking' ? { phase: 'ready' } : state;
+  }
+}
+
+/** Where the box's Enter goes: a lookup in dictionary mode (even once the asks are used up), otherwise an ask. */
+export const submitTarget = (lookup: LookupState): 'ask' | 'lookup' => (lookup.phase === 'off' ? 'ask' : 'lookup');
+
+/** What the box holds after a lookup: cleared for a found word, the typed text kept when there is no entry. */
+export const inputAfterLookup = (result: LookupResult, typed: string) => (result.kind === 'entry' ? '' : typed);
+
+/** ⌘D (Ctrl+D) and Alt+D turn dictionary mode on and off. */
+export const dictionaryShortcuts = (toggle: () => void) => ({ 'mod+d': toggle, 'alt+d': toggle });
+
+/**
+ * The ask box: asks and reveals the answer word by word (S4), or in dictionary mode looks words up (S5), keeping
+ * focus in the box. A newer question or lookup wins over a slower one.
+ */
 export function useCryptAnswer(cryptId: string, askRef: RefObject<HTMLInputElement | null>) {
   const askQuestion = useAsk(cryptId);
+  const lookupWord = useLookup(cryptId);
   const [state, dispatch] = useReducer(answerReducer, idleAnswer);
+  const [lookup, dispatchLookup] = useReducer(lookupReducer, dictionaryOff);
   const latest = useRef(0);
+  const latestLookup = useRef(0);
+  const dictionary = lookup.phase !== 'off';
+  const firstRender = useRef(true);
 
   // FAKE: see docs/INTEGRATION.md. The contract returns one result, so the body is revealed here, word by word;
   // how the real answer streams is decided at integration.
@@ -79,6 +135,36 @@ export function useCryptAnswer(cryptId: string, askRef: RefObject<HTMLInputEleme
   useEffect(() => {
     if (state.phase === 'thinking') askRef.current?.focus();
   }, [state.phase, askRef]);
+
+  // Switching mode (by the Aa tile, a shortcut or "Try the ask box?") may move the box: keep the reader typing.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    askRef.current?.focus();
+  }, [dictionary, askRef]);
+
+  function toggleDictionary() {
+    latestLookup.current++; // a lookup still in flight no longer counts
+    dispatchLookup({ type: 'toggle' });
+    dispatch({ type: 'dismiss' });
+  }
+
+  async function lookUp(value: string) {
+    const word = value.trim();
+    if (!word || lookup.phase === 'off' || lookup.phase === 'looking') return;
+    const id = ++latestLookup.current;
+    dispatchLookup({ type: 'lookup', word });
+    try {
+      const result = await lookupWord.mutateAsync(word);
+      if (id !== latestLookup.current) return;
+      dispatchLookup({ type: 'result', result });
+      if (askRef.current) askRef.current.value = inputAfterLookup(result, askRef.current.value);
+    } catch {
+      if (id === latestLookup.current) dispatchLookup({ type: 'fail' });
+    }
+  }
 
   async function ask(value: string) {
     const question = value.trim();
@@ -99,5 +185,9 @@ export function useCryptAnswer(cryptId: string, askRef: RefObject<HTMLInputEleme
     if (question) void ask(question);
   }
 
-  return { state, ask, retry };
+  function submit(value: string) {
+    void (submitTarget(lookup) === 'lookup' ? lookUp(value) : ask(value));
+  }
+
+  return { state, lookup, dictionary, limited: !canAsk(state), submit, retry, toggleDictionary };
 }

@@ -10,16 +10,18 @@ import { AskBox } from '../organisms/AskBox';
 import { CryptAnswer } from '../organisms/CryptAnswer';
 import { CryptHeader } from '../organisms/CryptHeader';
 import { CryptMenu } from '../organisms/CryptMenu';
+import { DictionaryCard } from '../organisms/DictionaryCard';
 import { CryptSkeleton } from '../organisms/CryptSkeleton';
 import { RecentNotes } from '../organisms/RecentNotes';
 import { useCryptPage } from './useCryptPage';
 
-/** S3 and S4: the crypt page. Skeleton, idle, zero notes, rename and answering are states of this one page. */
+/** S3, S4 and S5: the crypt page. Skeleton, idle, zero notes, rename, answering and dictionary mode are states of this one page. */
 export function CryptPage() {
   const { cryptId } = useParams<{ cryptId: string }>();
   const page = useCryptPage(cryptId);
   const { crypt, recent, view } = page;
   const answer = page.answer.state;
+  const { lookup } = page.answer;
   if (view === 'missing') notFound();
 
   function header(docked: boolean) {
@@ -36,7 +38,15 @@ export function CryptPage() {
     );
   }
 
-  const askBox = <AskBox inputRef={page.askRef} onAsk={page.answer.ask} limited={answer.phase === 'limit'} />;
+  const askBox = (
+    <AskBox
+      inputRef={page.askRef}
+      onSubmit={page.answer.submit}
+      dictionary={page.answer.dictionary}
+      onToggleDictionary={page.answer.toggleDictionary}
+      limited={page.answer.limited}
+    />
+  );
 
   return (
     <AppShell
@@ -69,12 +79,22 @@ export function CryptPage() {
           </div>
         </div>
       ) : (
-        <div aria-busy={view === 'skeleton' || undefined} className="mx-auto w-160 pt-42.5 text-center">
+        // In dictionary mode every focus ring in the column turns accent.
+        <div
+          aria-busy={view === 'skeleton' || undefined}
+          className={`mx-auto w-160 pt-42.5 text-center ${lookup.phase !== 'off' ? '[&_:focus-visible]:outline-accent' : ''}`}
+        >
           {crypt && recent && view !== 'skeleton' ? (
             <>
               {header(false)}
               <CryptTools cryptId={cryptId} className="mt-6 mb-12" />
               {askBox}
+              <div className="sr-only" aria-live="polite">
+                {lookup.phase !== 'off' && 'Dictionary mode on'}
+              </div>
+              {lookup.phase !== 'off' && (
+                <DictionaryCard cryptId={cryptId} lookup={lookup} onTryAsk={page.answer.toggleDictionary} />
+              )}
               <RecentNotes crypt={crypt} notes={recent} />
             </>
           ) : (

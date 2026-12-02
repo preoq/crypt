@@ -1,4 +1,4 @@
-import type { AiNote, Book, Crypt, ReadingSuggestion, RecentNote } from '@crypt/contract';
+import type { AiNote, Book, Crypt, ReadingSuggestion, RecentNote, VocabEntry } from '@crypt/contract';
 
 // Fake data for hooks marked // FAKE (see docs/INTEGRATION.md). Only *.api.ts files import this.
 
@@ -44,6 +44,32 @@ export const cryptCounts: Record<string, { wordCount: number; readingCount: numb
   frank: { wordCount: 2, readingCount: 0 },
   pl: { wordCount: 2, readingCount: 0 },
 };
+
+/** The fake dictionary: the prototype's vocabulary words. A lookup matches the headword, ignoring case. */
+export const dictionary: Omit<VocabEntry, 'id' | 'cryptId'>[] = [
+  { headword: 'querulous', partOfSpeech: 'adjective', pronunciation: 'KWER-uh-lus', definition: 'Complaining in a whining, peevish way.', source: 'Sample dictionary' },
+  { headword: 'timshel', partOfSpeech: 'Hebrew', pronunciation: null, definition: '“Thou mayest”: a choice rather than a command.', source: 'Sample dictionary' },
+  { headword: 'wanton', partOfSpeech: 'adjective', pronunciation: 'WON-tun', definition: 'Deliberate and unprovoked; or reckless and out of control.', source: 'Sample dictionary' },
+  { headword: 'sinecure', partOfSpeech: 'noun', pronunciation: 'SY-nih-kyoor', definition: 'A job that pays well for very little work.', source: 'Sample dictionary' },
+  { headword: 'aquiline', partOfSpeech: 'adjective', pronunciation: 'AK-wuh-line', definition: 'Like an eagle; of a nose, curved like a beak.', source: 'Sample dictionary' },
+  { headword: 'peremptory', partOfSpeech: 'adjective', pronunciation: 'per-EMP-tuh-ree', definition: 'Expecting to be obeyed at once, with no room to refuse.', source: 'Sample dictionary' },
+  { headword: 'apostasy', partOfSpeech: 'noun', pronunciation: 'uh-POS-tuh-see', definition: 'Giving up a religious or political belief.', source: 'Sample dictionary' },
+  { headword: 'dissemble', partOfSpeech: 'verb', pronunciation: 'dih-SEM-bul', definition: 'To hide your real feelings or motives.', source: 'Sample dictionary' },
+  { headword: 'ineffable', partOfSpeech: 'adjective', pronunciation: 'in-EF-uh-bul', definition: 'Too great or too strange to be put into words.', source: 'Sample dictionary' },
+  { headword: 'chaff', partOfSpeech: 'noun', pronunciation: null, definition: 'Husks separated from grain; anything worthless.', source: 'Sample dictionary' },
+  { headword: 'gom jabbar', partOfSpeech: 'noun', pronunciation: null, definition: 'A poisoned needle the Bene Gesserit use to test whether someone is fully human.', source: 'Sample dictionary' },
+  { headword: 'sietch', partOfSpeech: 'noun', pronunciation: null, definition: 'A Fremen community living in caves.', source: 'Sample dictionary' },
+  { headword: 'kanly', partOfSpeech: 'noun', pronunciation: null, definition: 'A formal feud between Great Houses, fought under strict rules.', source: 'Sample dictionary' },
+  { headword: 'crysknife', partOfSpeech: 'noun', pronunciation: null, definition: 'A Fremen blade made from a sandworm’s tooth.', source: 'Sample dictionary' },
+  { headword: 'Shai-Hulud', partOfSpeech: 'noun', pronunciation: null, definition: 'The Fremen name for the giant sandworm.', source: 'Sample dictionary' },
+  { headword: 'mentat', partOfSpeech: 'noun', pronunciation: null, definition: 'A person trained to think with the logic of a computer.', source: 'Sample dictionary' },
+  { headword: 'putsch', partOfSpeech: 'noun', pronunciation: 'PUTCH', definition: 'A sudden, violent attempt to overthrow a government.', source: 'Sample dictionary' },
+  { headword: 'demimonde', partOfSpeech: 'noun', pronunciation: 'DEM-ee-mond', definition: 'A world on the edge of respectable society.', source: 'Sample dictionary' },
+  { headword: 'empyrean', partOfSpeech: 'noun', pronunciation: 'em-pih-REE-un', definition: 'The highest heaven.', source: 'Sample dictionary' },
+  { headword: 'adamantine', partOfSpeech: 'adjective', pronunciation: 'ad-uh-MAN-teen', definition: 'Unbreakable; as hard as the hardest stone.', source: 'Sample dictionary' },
+  { headword: 'galvanism', partOfSpeech: 'noun', pronunciation: 'GAL-vuh-niz-um', definition: 'Electricity made by a chemical reaction, once used to make dead muscles twitch.', source: 'Sample dictionary' },
+  { headword: 'wretch', partOfSpeech: 'noun', pronunciation: 'RETCH', definition: 'A miserable, unfortunate person.', source: 'Sample dictionary' },
+];
 
 /** Recent AI notes per crypt; only East of Eden has any (Dune shows "notes but no Recent"). */
 export const recentNotes: Record<string, RecentNote[]> = {

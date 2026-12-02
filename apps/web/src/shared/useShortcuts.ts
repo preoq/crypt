@@ -2,24 +2,37 @@ import { useEffect, useRef } from 'react';
 
 interface KeyEvent {
   key: string;
+  /** The physical key ("KeyD"): Alt+D types "∂" on a Mac, so Alt shortcuts are read from the key, not the character. */
+  code: string;
   metaKey: boolean;
   ctrlKey: boolean;
   altKey: boolean;
   target: EventTarget | null;
 }
 
-/** Where a single-key shortcut must not fire: while typing, or inside an open menu or dialog. */
-const BUSY = 'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="alertdialog"], [role="menu"]';
+/** Where no shortcut fires: inside an open menu or dialog. */
+const OVERLAY = '[role="dialog"], [role="alertdialog"], [role="menu"]';
+/** Where single-key shortcuts don't fire, because the key is being typed. */
+const FIELD = 'input, textarea, select, [contenteditable="true"]';
 
-/** The single-key shortcut an event stands for (lower case), or null when it isn't one. */
-export function shortcutKey({ key, metaKey, ctrlKey, altKey, target }: KeyEvent): string | null {
-  if (metaKey || ctrlKey || altKey) return null;
+const inside = (target: EventTarget | null, selector: string) => {
   const closest = (target as { closest?: (selector: string) => unknown } | null)?.closest;
-  if (typeof closest === 'function' && closest.call(target, BUSY)) return null;
+  return typeof closest === 'function' && Boolean(closest.call(target, selector));
+};
+
+/**
+ * The shortcut an event stands for, or null: "mod+d" for ⌘D or Ctrl+D and "alt+d" for Alt+D (both work while
+ * typing), or the single key in lower case ("n", "/") when no field has focus.
+ */
+export function shortcutKey({ key, code, metaKey, ctrlKey, altKey, target }: KeyEvent): string | null {
+  if (inside(target, OVERLAY)) return null;
+  if (metaKey || ctrlKey) return `mod+${key.toLowerCase()}`;
+  if (altKey) return code.startsWith('Key') ? `alt+${code.slice(3).toLowerCase()}` : null;
+  if (inside(target, FIELD)) return null;
   return key.toLowerCase();
 }
 
-/** Listens for single-key shortcuts on `target`; returns the cleanup. `handlers` is read on each key, so it may change. */
+/** Listens for shortcuts on `target`; returns the cleanup. `handlers` is read on each key, so it may change. */
 export function listenForShortcuts(target: EventTarget, handlers: () => Record<string, () => void>) {
   function onKeyDown(event: Event) {
     const key = shortcutKey(event as KeyboardEvent);
@@ -32,7 +45,7 @@ export function listenForShortcuts(target: EventTarget, handlers: () => Record<s
   return () => target.removeEventListener('keydown', onKeyDown);
 }
 
-/** Runs handlers for single-key shortcuts (such as N and /) anywhere on the page. */
+/** Runs handlers for shortcuts (such as N, / and mod+d) anywhere on the page. */
 export function useShortcuts(handlers: Record<string, () => void>) {
   const latest = useRef(handlers);
   useEffect(() => {
