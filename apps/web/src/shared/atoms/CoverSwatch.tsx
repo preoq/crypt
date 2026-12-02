@@ -1,7 +1,7 @@
 import type { Cover } from '@crypt/contract';
 
-// Light covers take ink text; dark ones take paper.
-const coverClass: Record<Cover, string> = {
+/** A cover's background and text colour: light covers take ink text, dark ones paper. */
+export const coverClass: Record<Cover, string> = {
   rust: 'bg-cover-rust text-paper',
   ochre: 'bg-cover-ochre text-ink',
   navy: 'bg-cover-navy text-paper',

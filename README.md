@@ -13,7 +13,7 @@ pnpm db:migrate               # apply apps/api/drizzle/*.sql
 pnpm dev                      # web :3000, api :4000 (API docs at :4000/docs)
 ```
 
-Open <http://localhost:3000>, create an account on `/login`, and `/` shows "Signed in as {name}". No `.env` is needed locally: outside production the API falls back to the dev defaults in `apps/api/src/core/env.ts`. To override, copy `.env.example` to `.env`. Never commit values.
+Open <http://localhost:3000>, create an account on `/login`, and `/` shows Home, the mosaic of your crypts. No `.env` is needed locally: outside production the API falls back to the dev defaults in `apps/api/src/core/env.ts`. To override, copy `.env.example` to `.env`. Never commit values.
 
 ## Commands
 
