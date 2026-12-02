@@ -4,9 +4,12 @@ This file is the contract for working in this repo. Read it before every task. I
 
 Specs (source of truth for behaviour):
 
-- PRD, BRD & MVP spec: <https://claude.ai/artifact/LXEDqd35yZpdke5gGti4yQ>
+- PRD, BRD & MVP spec (screens S1–S16, keyboard shortcuts, entities): <https://claude.ai/artifact/LXEDqd35yZpdke5gGti4yQ>
 - Tech stack, repos & deployment: <https://claude.ai/artifact/4DqsRs6WMd23Y1qCP7WTZR>
 - Design tokens and UI rules: [docs/design-decisions.md](./docs/design-decisions.md)
+- Frontend build guide (screen-to-feature map, fake data, build order): [docs/frontend-spec.md](./docs/frontend-spec.md). Read it before any task in `apps/web`.
+- Visual prototype (every screen and state; reference only, see the guide): <https://claude.ai/artifact/C6krdDgeAjafj7BmRHe8Lk>
+- Frontend/backend integration ledger: [docs/INTEGRATION.md](./docs/INTEGRATION.md)
 
 ## What exists today
 
@@ -21,7 +24,7 @@ Every file is read by every future session, so each one must earn its place.
 3. **No duplication (DRY).** Before writing a helper, constant, schema, style string or type, search for it. A second copy is a bug: extract it. Types come from the Zod contract; never retype a response by hand.
 4. **A task touches only what it needs.** No drive-by refactors, renames or reformatting. If you spot unrelated debt, mention it; don't fix it in the same change.
 5. **Ask before** adding a dependency, package, service or datastore, widening scope, or changing a rule in this file. Reuse a library or an existing component instead of hand-rolling one (Radix for primitives, TanStack Query for server state, Better Auth for auth).
-6. **New docs go in `README.md`**, not in new files. When you add, move or remove a directory, update the README layout in the same change.
+6. **New docs go in `README.md`**, not in new files. The only docs files besides `README.md` are those in `docs/` linked under Specs above. When you add, move or remove a directory, update the README layout in the same change.
 7. **Debuggability:** one obvious place per concern (see Architecture). Dependencies are passed in, never imported as singletons, so any unit can be run with a fake. Errors are typed and carry safe messages; logs carry IDs, counts and error names, never user text.
 
 ## Architecture
@@ -39,7 +42,7 @@ Monorepo: pnpm workspaces. `apps/api`, `apps/web`, `packages/contract`. A new wo
 
 **Database.** One Postgres, Drizzle ORM. Tables are defined in `*.schema.ts` and registered in `src/core/db.ts`. Change the schema, then `pnpm db:generate`, review the SQL, commit it, `pnpm db:migrate`. Never hand-edit an applied migration. Migrations must work with the currently deployed API (expand, deploy, contract). All state lives in this Postgres; no Redis, KV or other datastore.
 
-**Frontend (`apps/web`), feature-based with atomic design inside every feature.**
+**Frontend (`apps/web`), feature-based with atomic design inside every feature.** Screens, routes and features are fixed in `docs/frontend-spec.md`; adding one needs approval.
 - Every feature in `src/features/<name>/` is self-contained and has its own tiers: `atoms/`, `molecules/`, `organisms/`, `templates/`, `pages/`. Create a tier folder only when it has a file; never leave one empty.
 - Anything used by more than one feature lives in `src/shared/` with the same tiers (`shared/atoms`, `shared/molecules`, ...). A feature may import from `shared/`, never from another feature. If two features need the same component, move it to `shared/`.
 - Tiers: atom = one element, no logic; molecule = a few atoms with one purpose; organism = a complete section; template = page layout with slots; page = a template filled with organisms. Atoms and molecules never call APIs. Component logic lives in a `use<Component>.ts` hook beside the component. Server state lives in `<name>.api.ts` (TanStack Query hooks) at the feature root.
@@ -56,7 +59,7 @@ Monorepo: pnpm workspaces. `apps/api`, `apps/web`, `packages/contract`. A new wo
 - Named exports only; default exports only for Next pages and layouts.
 - Tests sit next to the code (`*.test.ts`). Every bug fix gets a regression test. Every new endpoint gets tests for the happy path, auth failure, validation failure and another user's data returning 404.
 - Never commit secrets. `.env*` stays out of git; only `.env.example` (names, no values) is committed.
-- Maintain an `INTEGRATION.md` inside the `docs` directory whenever you're working on any frontend component of page or section that requires integration with the backend and for now for convenience we're seeding it with fake data. This is to ensure that the integration is tested and documented for future reference.
+- Maintain `docs/INTEGRATION.md` whenever you work on a frontend page, section or component that needs the backend and is currently fed fake data. Fake data follows `docs/frontend-spec.md#fake-data`. This keeps the integration tested and documented for later.
 
 ## Product rules that bind future work
 
@@ -78,4 +81,4 @@ Commands are in `README.md`. A task is done only when:
 - [ ] No new file, dependency, export or env var exists that the change does not use.
 - [ ] Nothing is duplicated; the README layout still matches the tree.
 - [ ] No secrets, and no user text in logs.
-- [ ] The `INTEGRATION.md` is updated for any new or changed frontend component that requires integration with the backend.
+- [ ] `docs/INTEGRATION.md` is updated for any new or changed frontend component that requires integration with the backend.
