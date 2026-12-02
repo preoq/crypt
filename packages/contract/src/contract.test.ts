@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { askResultSchema, lookupResultSchema } from './crypt';
 import { meResponseSchema } from './me';
+import { graphNodeSchema } from './graph';
 import { buildOpenApiDocument } from './openapi';
 
 describe('contract', () => {
@@ -20,8 +21,15 @@ describe('contract', () => {
     expect(() => lookupResultSchema.parse({ kind: 'entry', entry, wordCount: 0 })).toThrow();
   });
 
+  it('lets no private text into the graph: a private node is its title and ids only', () => {
+    const ids = { id: 'p', label: 'Adam’s silence', cryptId: 'c', noteId: 'n' };
+    expect(graphNodeSchema.parse({ kind: 'private', ...ids })).toEqual({ kind: 'private', ...ids });
+    expect(() => graphNodeSchema.parse({ kind: 'private', ...ids, firstLine: 'Watch how Adam takes it.' })).toThrow();
+    expect(() => graphNodeSchema.parse({ kind: 'private', ...ids, body: 'Watch how Adam takes it.' })).toThrow();
+  });
+
   it('versions every path under /v1', () => {
     const paths = Object.keys(buildOpenApiDocument().paths ?? {}).sort();
-    expect(paths).toEqual(['/v1/books', '/v1/crypts', '/v1/crypts/{cryptId}', '/v1/crypts/{cryptId}/ask', '/v1/crypts/{cryptId}/lookup', '/v1/crypts/{cryptId}/recent', '/v1/health', '/v1/me', '/v1/me/ai', '/v1/me/ai/test']);
+    expect(paths).toEqual(['/v1/books', '/v1/crypts', '/v1/crypts/{cryptId}', '/v1/crypts/{cryptId}/ask', '/v1/crypts/{cryptId}/graph', '/v1/crypts/{cryptId}/lookup', '/v1/crypts/{cryptId}/recent', '/v1/health', '/v1/me', '/v1/me/ai', '/v1/me/ai/test']);
   });
 });

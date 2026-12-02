@@ -15,7 +15,7 @@ The prototype is reference, not source to copy. Do not port its review bar, hash
 
 - `icons.js` into one `shared/atoms/Icon.tsx`. No icon library.
 - the entries of `data.js` that a built screen needs, into `shared/fixtures.ts` (see Fake data).
-- `graph.js`: decided in the graph task (see Build order).
+- `graph.js`: decided in the S9 task: its layout, camera and label-placement maths are ported as-is (`features/graph/organisms/`), and the drawing is WebGL with react-three-fiber.
 
 Tokens: before using one, check `@theme` in `globals.css`. If the prototype's `tokens.css` has one a screen needs and `@theme` lacks (for example `--cover-*`, `--shadow-hard`), add that one token. Never paste the file.
 
@@ -66,5 +66,5 @@ Follow the PRD phases. One task is one row below; do not start the next until th
 
 1. Core loop: `AppShell`, `Sidebar`, `Icon`; `onboarding`; `crypt` (S3, S4, S5, crypt menu, new-crypt dialog); `note` view only (S6 without edit).
 2. Own and keep: `note` edit and annotation, S7 and ⌘O find; S8; `vocabulary` (S10, S11, S12); `settings`, including the own-key flow.
-3. Connect: `home` mosaic (S13); `graph` (S9, S14) and the "why linked" popover. Before the graph task, ask whether to port the prototype's `graph.js` or add a library. The tech doc expects WebGL.
+3. Connect: `home` mosaic (S13); `graph` (S9, S14) and the "why linked" popover. The graph uses `three` and `@react-three/fiber` (approved in the S9 task); S14 reuses them.
 4. Keep going and pay: `goals` and streak line, `IntrigueDial`, `UpgradeSheet`, the ask-limit state.

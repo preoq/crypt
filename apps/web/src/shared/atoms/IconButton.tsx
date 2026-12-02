@@ -6,14 +6,10 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref?: Ref<HTMLButtonElement>;
 }
 
+/** Classes for a 32px icon square, for a link that looks like an IconButton. */
+export const iconButton = 'inline-grid size-8 flex-none place-items-center transition-colors duration-150 hover:bg-selection';
+
 /** Atom: a 32px square button holding one icon. */
 export function IconButton({ label, className = '', type = 'button', ...props }: IconButtonProps) {
-  return (
-    <button
-      type={type}
-      aria-label={label}
-      className={`inline-grid size-8 flex-none place-items-center transition-colors duration-150 hover:bg-selection ${className}`}
-      {...props}
-    />
-  );
+  return <button type={type} aria-label={label} className={`${iconButton} ${className}`} {...props} />;
 }

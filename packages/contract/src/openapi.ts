@@ -10,6 +10,7 @@ import {
   searchBooksRoute,
   updateCryptRoute,
 } from './crypt';
+import { getCryptGraphRoute } from './graph';
 import { healthRoute } from './health';
 import { meRoute, saveAiChoiceRoute, testKeyRoute, updateMeRoute } from './me';
 
@@ -29,6 +30,7 @@ const routes = [
   deleteCryptRoute,
   askRoute,
   lookupRoute,
+  getCryptGraphRoute,
 ] as const;
 
 /** Handlers are placeholders; only the schemas matter. */
