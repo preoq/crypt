@@ -1,6 +1,10 @@
 import type { ApiClient } from '@crypt/contract/client';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../../shared/api';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { api } from './api';
+
+export const ME_QUERY_KEY = ['me'];
 
 export class NotSignedInError extends Error {
   constructor() {
@@ -18,8 +22,21 @@ export async function fetchMe(client: Pick<ApiClient, 'GET'>) {
 
 export function useMe() {
   return useQuery({
-    queryKey: ['me'],
+    queryKey: ME_QUERY_KEY,
     queryFn: () => fetchMe(api),
     retry: (count, error) => !(error instanceof NotSignedInError) && count < 2,
   });
+}
+
+/** The sign-in check for signed-in pages: loads the user and sends signed-out visitors to /login. */
+export function useSignedInUser() {
+  const router = useRouter();
+  const { data, error, isPending } = useMe();
+  const signedOut = error instanceof NotSignedInError;
+
+  useEffect(() => {
+    if (signedOut) router.replace('/login');
+  }, [signedOut, router]);
+
+  return { user: data, loading: isPending || signedOut, failed: Boolean(error) && !signedOut };
 }

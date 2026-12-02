@@ -43,6 +43,10 @@ export async function failureOf(request: Promise<{ error: { message?: string } |
 
 const ARROW_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 
+/** Returning readers go home; new accounts (email sign-up, or a first social sign-in) start onboarding. */
+const AFTER_SIGN_IN = '/';
+const AFTER_SIGN_UP = '/onboarding';
+
 export function useAuthForm() {
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>('sign-in');
@@ -85,7 +89,7 @@ export function useAuthForm() {
       setError(failure);
       return;
     }
-    router.replace('/');
+    router.replace(mode === 'sign-up' ? AFTER_SIGN_UP : AFTER_SIGN_IN);
   }
 
   async function continueWith(provider: SocialProvider) {
@@ -95,7 +99,8 @@ export function useAuthForm() {
     const failure = await failureOf(
       authClient.signIn.social({
         provider,
-        callbackURL: `${origin}/`,
+        callbackURL: `${origin}${AFTER_SIGN_IN}`,
+        newUserCallbackURL: `${origin}${AFTER_SIGN_UP}`,
         errorCallbackURL: `${origin}/login?provider=${provider}`,
       }),
     );
