@@ -10,6 +10,11 @@ Specs (source of truth for behaviour):
 - Frontend build guide (screen-to-feature map, fake data, build order): [docs/frontend-spec.md](./docs/frontend-spec.md). Read it before any task in `apps/web`.
 - Visual prototype (every screen and state; reference only, see the guide): <https://claude.ai/artifact/C6krdDgeAjafj7BmRHe8Lk>
 - Frontend/backend integration ledger: [docs/INTEGRATION.md](./docs/INTEGRATION.md)
+- Compromises and open work: [docs/TODO.md](./docs/TODO.md). Read it before every task; see the hard rule below.
+
+## Hard rule: log every compromise in `docs/TODO.md`
+
+No exceptions. In the same change that creates it, add an entry to `docs/TODO.md` for every shortcut, deviation from a spec or the prototype (including a mismatch between the PRD and the prototype), deferred or blocked item, check you could not run or verify, and piece of debt you notice but don't fix. Each entry says what it is, where it lives (file or screen) and what closes it. A compromise that appears only in a chat summary, a PR description or a code comment counts as not logged. Delete an entry in the change that resolves it. A gap that exists only because a hook is fake goes in `docs/INTEGRATION.md` instead; never log it in both. The root `TODO.md` is the owner's sprint backlog, not this log.
 
 ## What exists today
 
@@ -22,7 +27,7 @@ Every file is read by every future session, so each one must earn its place.
 1. **Prefer editing to adding.** Before creating a file, folder, package, dependency or abstraction, find the existing place it belongs. If you cannot name the feature that needs it today, do not add it.
 2. **No speculative code.** No stubs, placeholders, empty folders, empty barrels, README-per-folder, "for later" config, unused env vars, unused exports, unused dependencies or commented-out code. Delete what you stop using, in the same change.
 3. **No duplication (DRY).** Before writing a helper, constant, schema, style string or type, search for it. A second copy is a bug: extract it. Types come from the Zod contract; never retype a response by hand.
-4. **A task touches only what it needs.** No drive-by refactors, renames or reformatting. If you spot unrelated debt, mention it; don't fix it in the same change.
+4. **A task touches only what it needs.** No drive-by refactors, renames or reformatting. If you spot unrelated debt, log it in `docs/TODO.md`; don't fix it in the same change.
 5. **Ask before** adding a dependency, package, service or datastore, widening scope, or changing a rule in this file. Reuse a library or an existing component instead of hand-rolling one (Radix for primitives, TanStack Query for server state, Better Auth for auth).
 6. **New docs go in `README.md`**, not in new files. The only docs files besides `README.md` are those in `docs/` linked under Specs above. When you add, move or remove a directory, update the README layout in the same change.
 7. **Debuggability:** one obvious place per concern (see Architecture). Dependencies are passed in, never imported as singletons, so any unit can be run with a fake. Errors are typed and carry safe messages; logs carry IDs, counts and error names, never user text.
@@ -82,3 +87,4 @@ Commands are in `README.md`. A task is done only when:
 - [ ] Nothing is duplicated; the README layout still matches the tree.
 - [ ] No secrets, and no user text in logs.
 - [ ] `docs/INTEGRATION.md` is updated for any new or changed frontend component that requires integration with the backend.
+- [ ] Every compromise, deviation, deferral, unverified check and noticed debt from this change is in `docs/TODO.md`, and entries this change resolved are deleted. Your summary may repeat them, but `docs/TODO.md` is the record.

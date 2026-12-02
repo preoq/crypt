@@ -1,3 +1,4 @@
+export * from './crypt';
 export * from './errors';
 export * from './health';
 export * from './me';

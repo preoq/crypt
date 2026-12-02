@@ -51,6 +51,8 @@ apps/
       pages/                   Templates filled with organisms (named exports)
       <name>.api.ts            TanStack Query hooks over the generated client
     src/shared/              Used by 2+ features; same tiers as a feature (atoms/, molecules/, ...) plus api.ts, the one generated API client
+      <name>.api.ts            Query hooks used by several features (me.api.ts holds the sign-in check)
+      fixtures.ts              Fake data for hooks marked // FAKE (see docs/INTEGRATION.md); only *.api.ts files import it
 packages/
   contract/                  Zod schemas -> OpenAPI -> typed client, shared by api and web
     src/<name>.ts              One file per endpoint group

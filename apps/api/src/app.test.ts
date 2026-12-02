@@ -1,3 +1,4 @@
+import { buildOpenApiDocument } from '@crypt/contract';
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from './app';
@@ -52,7 +53,9 @@ describe('error handler', () => {
 describe('api docs', () => {
   it('serves the OpenAPI document and Scalar page when enabled', async () => {
     const spec = await appWith(true).request('/openapi.json');
-    expect(Object.keys(((await spec.json()) as { paths: object }).paths).sort()).toEqual(['/v1/health', '/v1/me']);
+    expect(Object.keys(((await spec.json()) as { paths: object }).paths)).toEqual(
+      Object.keys(buildOpenApiDocument().paths ?? {}),
+    );
     expect((await appWith(true).request('/docs')).status).toBe(200);
   });
 

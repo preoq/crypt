@@ -1,9 +1,18 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
+import { createCryptRoute, searchBooksRoute } from './crypt';
 import { healthRoute } from './health';
-import { meRoute } from './me';
+import { meRoute, saveAiChoiceRoute, testKeyRoute, updateMeRoute } from './me';
 
 /** Register every route here: the OpenAPI document, and so the typed client, is built from this list. */
-const routes = [healthRoute, meRoute] as const;
+const routes = [
+  healthRoute,
+  meRoute,
+  updateMeRoute,
+  saveAiChoiceRoute,
+  testKeyRoute,
+  searchBooksRoute,
+  createCryptRoute,
+] as const;
 
 /** Handlers are placeholders; only the schemas matter. */
 export function buildOpenApiDocument() {

@@ -31,6 +31,75 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Save the name or custom instructions */
+        patch: operations["updateMe"];
+        trace?: never;
+    };
+    "/v1/me/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose Crypt Cloud or an own key */
+        put: operations["saveAiChoice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/ai/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check that a provider accepts a key, without saving it */
+        post: operations["testKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/books": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search books by title */
+        get: operations["searchBooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/crypts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a crypt */
+        post: operations["createCrypt"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -54,6 +123,56 @@ export interface components {
                 code: "UNAUTHORIZED" | "NOT_FOUND" | "VALIDATION" | "INTERNAL";
                 message: string;
             };
+        };
+        UpdateMeBody: {
+            name?: string;
+            instructions?: string;
+        };
+        AiChoice: {
+            /** @enum {string} */
+            provider: "cloud";
+        } | {
+            vendor: components["schemas"]["AiVendor"];
+            key: string;
+            /** @enum {string} */
+            provider: "own";
+        };
+        /** @enum {string} */
+        AiVendor: "anthropic" | "openai" | "gemini" | "opencode" | "deepseek";
+        TestKeyResponse: {
+            valid: boolean;
+            /** @description The model the key reaches, when valid */
+            model: string | null;
+        };
+        TestKeyBody: {
+            vendor: components["schemas"]["AiVendor"];
+            key: string;
+        };
+        SearchBooksResponse: {
+            books: components["schemas"]["Book"][];
+        };
+        Book: {
+            title: string;
+            author: string;
+            year: number;
+            cover: components["schemas"]["Cover"];
+        };
+        /** @enum {string} */
+        Cover: "rust" | "ochre" | "navy" | "slate" | "plum" | "olive" | "orange" | "brown" | "cream";
+        Crypt: {
+            id: string;
+            title: string;
+            author: string | null;
+            year: number | null;
+            /** @enum {string} */
+            kind: "book";
+            cover: components["schemas"]["Cover"];
+        };
+        CreateCryptBody: {
+            title: string;
+            author: string | null;
+            year: number | null;
+            cover: components["schemas"]["Cover"] & (string | null);
         };
     };
     responses: never;
@@ -113,6 +232,212 @@ export interface operations {
             };
             /** @description The session points at a user that no longer exists */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeBody"];
+            };
+        };
+        responses: {
+            /** @description The updated user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Invalid name or instructions */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    saveAiChoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiChoice"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid choice */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    testKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestKeyBody"];
+            };
+        };
+        responses: {
+            /** @description Whether the key works */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestKeyResponse"];
+                };
+            };
+            /** @description Invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    searchBooks: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Matching books */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchBooksResponse"];
+                };
+            };
+            /** @description Missing or too long query */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createCrypt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCryptBody"];
+            };
+        };
+        responses: {
+            /** @description The new crypt */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Crypt"];
+                };
+            };
+            /** @description Invalid crypt */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
