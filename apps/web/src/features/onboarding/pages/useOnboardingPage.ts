@@ -29,8 +29,8 @@ export type OnboardingAction =
   | { type: 'chip'; line: string }
   | { type: 'next' | 'back' | 'skip' };
 
-/** Where a new crypt opens. S3 isn't built yet; when it is, this becomes `/crypts/${cryptId}`. */
-const cryptPath = (_cryptId: string) => '/';
+/** Where a new crypt opens. */
+const cryptPath = (cryptId: string) => `/crypts/${cryptId}`;
 
 export const initialState = (name: string): OnboardingState => ({
   step: 1,

@@ -1,7 +1,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { z } from 'zod';
-import { authClient } from '../authClient';
+import { authClient } from '../../../shared/authClient';
 
 export type AuthMode = 'sign-in' | 'sign-up';
 

@@ -51,7 +51,11 @@ apps/
       pages/                   Templates filled with organisms (named exports)
       <name>.api.ts            TanStack Query hooks over the generated client
     src/shared/              Used by 2+ features; same tiers as a feature (atoms/, molecules/, ...) plus api.ts, the one generated API client
+      templates/AppShell.tsx   The signed-in shell: sidebar (or fold tab), main, new-crypt dialog, sign-in check
       <name>.api.ts            Query hooks used by several features (me.api.ts holds the sign-in check)
+      authClient.ts            Better Auth client and useSignOut (the one non-contract call path)
+      useShortcuts.ts          Single-key shortcuts (N, /) that ignore typing, menus and dialogs
+      plural.ts                "1 note", "9 notes"
       fixtures.ts              Fake data for hooks marked // FAKE (see docs/INTEGRATION.md); only *.api.ts files import it
 packages/
   contract/                  Zod schemas -> OpenAPI -> typed client, shared by api and web

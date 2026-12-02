@@ -10,6 +10,7 @@
   --color-accent: #a93d28;
   --color-disabled: #a59e90;
   --color-selection: #e2dbc9;
+  --color-scrim: rgb(27 26 22 / 0.32);
   --color-cover-rust: #883a24;
   --color-cover-ochre: #c7a05d;
   --color-cover-navy: #2a486a;
@@ -22,6 +23,9 @@
   /* --font-instrument-serif and --font-plex-mono are set by next/font in layout.tsx. */
   --font-display: var(--font-instrument-serif), 'Times New Roman', serif;
   --font-mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text-display-xl: 72px;
+  --text-display-xl--line-height: 1;
+  --text-display-xl--letter-spacing: -0.01em;
   --text-display: 56px;
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.01em;
@@ -44,6 +48,7 @@
   --text-label-l--line-height: 1.4;
   --text-label-l--letter-spacing: 0.12em;
   --shadow-hard: 5px 5px 0 0 var(--color-ink);
+  --shadow-hard-pressed: 3px 3px 0 0 var(--color-ink);
   --animate-caret: caret 1s steps(1) infinite;
 
   @keyframes caret {
