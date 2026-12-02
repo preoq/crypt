@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { Ref } from 'react';
 import { Icon } from '../atoms/Icon';
 import { IconButton } from '../atoms/IconButton';
-import { Kbd } from '../atoms/Kbd';
+import { SearchButton } from '../molecules/SearchButton';
 import { plural } from '../plural';
 import { AccountMenu } from './AccountMenu';
 
@@ -19,8 +19,6 @@ interface SidebarProps {
 
 /** Organism: wordmark and actions, notes search, the crypt list, and the account row. */
 export function Sidebar({ crypts, activeCryptId, user, onNewCrypt, onFold, foldRef }: SidebarProps) {
-  // A new account has no name until onboarding saves one.
-  const name = user.name || user.email;
   return (
     <nav aria-label="Crypts" className="sticky top-0 z-10 flex h-screen w-68 flex-none flex-col border-r-[1.5px] border-ink bg-paper p-4">
       <div className="flex items-center gap-2 px-1 pb-4">
@@ -38,15 +36,7 @@ export function Sidebar({ crypts, activeCryptId, user, onNewCrypt, onFold, foldR
         </IconButton>
       </div>
 
-      <button
-        type="button"
-        aria-label="Search notes (⌘O)"
-        className="flex h-10 w-full items-center gap-2 border-[1.5px] border-ink bg-surface px-3 text-left text-ink-quiet"
-      >
-        <Icon name="search" size={16} />
-        <span>Search notes</span>
-        <Kbd>⌘O</Kbd>
-      </button>
+      <SearchButton label="Search notes" className="w-full" />
 
       <ul className="-mx-2 mt-6 flex-1 overflow-auto">
         {crypts.map((crypt) => (
@@ -67,7 +57,7 @@ export function Sidebar({ crypts, activeCryptId, user, onNewCrypt, onFold, foldR
       </ul>
 
       <div className="border-t border-dashed border-rule pt-4">
-        <AccountMenu name={name} initial={name.charAt(0).toUpperCase()} />
+        <AccountMenu user={user} />
       </div>
     </nav>
   );

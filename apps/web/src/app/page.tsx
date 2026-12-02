@@ -1,1 +1,1 @@
-export { HomePage as default } from '../features/me/pages/HomePage';
+export { HomePage as default } from '../features/home/pages/HomePage';

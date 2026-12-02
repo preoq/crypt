@@ -27,7 +27,7 @@ export function AppShell({ activeCryptId, corner, skipLink, children }: AppShell
     <>
       {skipLink}
       <div className="flex min-h-screen">
-        {shell.state.folded ? (
+        {shell.folded ? (
           <div className="fixed top-4 left-4 z-10 flex items-center gap-2">
             <span className="font-display text-title-m leading-none">Crypt</span>
             <IconButton ref={shell.unfoldRef} label="Unfold sidebar" aria-expanded={false} onClick={shell.unfold}>
@@ -39,7 +39,7 @@ export function AppShell({ activeCryptId, corner, skipLink, children }: AppShell
             crypts={shell.crypts}
             activeCryptId={activeCryptId}
             user={shell.user}
-            onNewCrypt={shell.openNewCrypt}
+            onNewCrypt={shell.newCrypt.openDialog}
             onFold={shell.fold}
             foldRef={shell.foldRef}
           />
@@ -50,9 +50,9 @@ export function AppShell({ activeCryptId, corner, skipLink, children }: AppShell
         </main>
       </div>
       <NewCryptDialog
-        open={shell.state.newCryptOpen}
-        onOpenChange={shell.setNewCryptOpen}
-        returnFocusTo={shell.returnFocus}
+        open={shell.newCrypt.open}
+        onOpenChange={shell.newCrypt.setOpen}
+        returnFocusTo={shell.newCrypt.returnFocus}
       />
     </>
   );

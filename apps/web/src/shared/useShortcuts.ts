@@ -19,21 +19,24 @@ export function shortcutKey({ key, metaKey, ctrlKey, altKey, target }: KeyEvent)
   return key.toLowerCase();
 }
 
+/** Listens for single-key shortcuts on `target`; returns the cleanup. `handlers` is read on each key, so it may change. */
+export function listenForShortcuts(target: EventTarget, handlers: () => Record<string, () => void>) {
+  function onKeyDown(event: Event) {
+    const key = shortcutKey(event as KeyboardEvent);
+    const handler = key === null ? undefined : handlers()[key];
+    if (!handler) return;
+    event.preventDefault();
+    handler();
+  }
+  target.addEventListener('keydown', onKeyDown);
+  return () => target.removeEventListener('keydown', onKeyDown);
+}
+
 /** Runs handlers for single-key shortcuts (such as N and /) anywhere on the page. */
 export function useShortcuts(handlers: Record<string, () => void>) {
   const latest = useRef(handlers);
   useEffect(() => {
     latest.current = handlers;
   });
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      const key = shortcutKey(event);
-      const handler = key === null ? undefined : latest.current[key];
-      if (!handler) return;
-      event.preventDefault();
-      handler();
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, []);
+  useEffect(() => listenForShortcuts(document, () => latest.current), []);
 }
