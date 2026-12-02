@@ -3,7 +3,7 @@ import { useId, type Dispatch } from 'react';
 import { Button } from '../../../shared/atoms/Button';
 import { Icon } from '../../../shared/atoms/Icon';
 import { Input } from '../../../shared/atoms/Input';
-import { Caret } from '../atoms/Caret';
+import { Caret } from '../../../shared/atoms/Caret';
 import { StepForm } from '../molecules/StepForm';
 import type { OnboardingAction, OnboardingState } from '../pages/useOnboardingPage';
 import { radioProps } from './radioGroup';

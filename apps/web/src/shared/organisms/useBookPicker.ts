@@ -1,6 +1,6 @@
 import type { Book, CreateCryptBody } from '@crypt/contract';
 import { useId, useState, type KeyboardEvent } from 'react';
-import { useBookSearch } from '../onboarding.api';
+import { useBookSearch } from '../books.api';
 
 type PickerOption = { kind: 'book'; book: Book } | { kind: 'title'; title: string };
 type PickerView = 'empty' | 'closed' | 'searching' | 'results' | 'no-matches' | 'selected';

@@ -1,7 +1,33 @@
 import type { CreateCryptBody, Crypt } from '@crypt/contract';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { crypts, fakeLatency } from './fixtures';
 
-const CRYPTS_QUERY_KEY = ['crypts'];
+/** The crypt list: the sidebar and home read it; every crypt mutation updates it. */
+export const cryptsQuery = queryOptions({
+  queryKey: ['crypts'],
+  // FAKE: see docs/INTEGRATION.md. Becomes api.GET('/v1/crypts') returning data.crypts.
+  queryFn: async (): Promise<Crypt[]> => {
+    await fakeLatency(500);
+    return crypts;
+  },
+  // While fake, the cached list is the session's only copy: a refetch would undo creates, renames and deletes.
+  staleTime: Infinity,
+});
+
+export function useCrypts() {
+  return useQuery(cryptsQuery);
+}
+
+export const addCrypt = (list: Crypt[], crypt: Crypt) => [...list, crypt];
+export const patchCrypt = (list: Crypt[], id: string, patch: Partial<Crypt>) =>
+  list.map((crypt) => (crypt.id === id ? { ...crypt, ...patch } : crypt));
+export const removeCrypt = (list: Crypt[], id: string) => list.filter((crypt) => crypt.id !== id);
+
+/** Applies a change to the cached list, loading it first so a change made before it loaded isn't lost. */
+export async function updateCryptList(queryClient: QueryClient, change: (list: Crypt[]) => Crypt[]) {
+  await queryClient.ensureQueryData(cryptsQuery);
+  queryClient.setQueryData(cryptsQuery.queryKey, (list = []) => change(list));
+}
 
 /** Creates a crypt and adds it to the cached crypt list. */
 export function useCreateCrypt() {
@@ -13,7 +39,9 @@ export function useCreateCrypt() {
       kind: 'book',
       ...body,
       cover: body.cover ?? 'rust',
+      noteCount: 0,
+      done: false,
     }),
-    onSuccess: (crypt) => queryClient.setQueryData<Crypt[]>(CRYPTS_QUERY_KEY, (crypts = []) => [...crypts, crypt]),
+    onSuccess: (crypt) => updateCryptList(queryClient, (list) => addCrypt(list, crypt)),
   });
 }

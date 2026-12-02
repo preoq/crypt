@@ -1,6 +1,9 @@
-import type { Book } from '@crypt/contract';
+import type { Book, Crypt, RecentNote } from '@crypt/contract';
 
 // Fake data for hooks marked // FAKE (see docs/INTEGRATION.md). Only *.api.ts files import this.
+
+/** The latency a fake hook waits before answering, so loading states can be seen. */
+export const fakeLatency = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The fake book search filters these by title; "east of eden" returns the prototype's two hits. */
 export const books: Book[] = [
@@ -14,6 +17,42 @@ export const books: Book[] = [
   { title: 'Middlemarch', author: 'George Eliot', year: 1871, cover: 'cream' },
   { title: 'Seven Pillars of Wisdom', author: 'T. E. Lawrence', year: 1926, cover: 'orange' },
 ];
+
+function cryptOf(id: string, title: string, noteCount: number, done: boolean): Crypt {
+  const book = books.find((b) => b.title === title);
+  if (!book) throw new Error(`No fixture book titled ${title}`);
+  return { id, kind: 'book', ...book, noteCount, done };
+}
+
+/** The prototype's crypts, in sidebar order. */
+export const crypts: Crypt[] = [
+  cryptOf('eoe', 'East of Eden', 9, true),
+  cryptOf('dune', 'Dune', 14, true),
+  cryptOf('bb', 'Babylon Berlin', 9, false),
+  cryptOf('gow', 'The Grapes of Wrath', 5, true),
+  cryptOf('frank', 'Frankenstein', 11, true),
+  cryptOf('pl', 'Paradise Lost', 8, false),
+  cryptOf('mm', 'Middlemarch', 6, false),
+  cryptOf('sp', 'Seven Pillars of Wisdom', 7, false),
+];
+
+/** Vocabulary words and further-reading links per crypt; any crypt not listed has none. */
+export const cryptCounts: Record<string, { wordCount: number; readingCount: number }> = {
+  eoe: { wordCount: 10, readingCount: 4 },
+  dune: { wordCount: 6, readingCount: 0 },
+  bb: { wordCount: 2, readingCount: 0 },
+  frank: { wordCount: 2, readingCount: 0 },
+  pl: { wordCount: 2, readingCount: 0 },
+};
+
+/** Recent AI notes per crypt; only East of Eden has any (Dune shows "notes but no Recent"). */
+export const recentNotes: Record<string, RecentNote[]> = {
+  eoe: [
+    { noteId: 'n3', title: 'Timshel', gloss: 'Hebrew for “thou mayest”: a choice, not an order.' },
+    { noteId: 'n1', title: 'Samuel Hamilton', gloss: 'based on Steinbeck’s own maternal grandfather.' },
+    { noteId: 'n2', title: 'Salinas Valley', gloss: 'where Steinbeck grew up, and where the book is set.' },
+  ],
+};
 
 /** The model a fake key test reports for a key that passes. */
 export const testedKeyModel = 'Claude Sonnet';

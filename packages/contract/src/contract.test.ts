@@ -9,6 +9,6 @@ describe('contract', () => {
 
   it('versions every path under /v1', () => {
     const paths = Object.keys(buildOpenApiDocument().paths ?? {}).sort();
-    expect(paths).toEqual(['/v1/books', '/v1/crypts', '/v1/health', '/v1/me', '/v1/me/ai', '/v1/me/ai/test']);
+    expect(paths).toEqual(['/v1/books', '/v1/crypts', '/v1/crypts/{cryptId}', '/v1/crypts/{cryptId}/recent', '/v1/health', '/v1/me', '/v1/me/ai', '/v1/me/ai/test']);
   });
 });

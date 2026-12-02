@@ -8,6 +8,7 @@ const variants = {
     'border-[1.5px] border-ink bg-ink px-6 text-paper enabled:hover:bg-ink/90 enabled:active:translate-x-px enabled:active:translate-y-px disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled aria-busy:after:bg-paper',
   outline: 'border-[1.5px] border-ink px-6 hover:bg-surface active:bg-selection aria-busy:after:bg-ink',
   ghost: 'px-2 text-ink-quiet hover:text-ink',
+  danger: 'border-[1.5px] border-accent bg-accent px-6 text-paper',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

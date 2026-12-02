@@ -36,6 +36,8 @@ export const cryptSchema = z
     year: z.number().int().nullable(),
     kind: z.literal('book'),
     cover: coverSchema,
+    noteCount: z.number().int().min(0),
+    done: z.boolean(),
   })
   .openapi('Crypt');
 export type Crypt = z.infer<typeof cryptSchema>;
@@ -62,5 +64,104 @@ export const createCryptRoute = createRoute({
     201: { description: 'The new crypt', content: { 'application/json': { schema: cryptSchema } } },
     400: errorResponse('Invalid crypt'),
     401: errorResponse('Not signed in'),
+  },
+});
+
+const cryptParams = z.object({
+  cryptId: z.string().openapi({ param: { name: 'cryptId', in: 'path' } }),
+});
+
+export const listCryptsResponseSchema = z.object({ crypts: z.array(cryptSchema) }).openapi('ListCryptsResponse');
+
+export const listCryptsRoute = createRoute({
+  method: 'get',
+  path: '/v1/crypts',
+  operationId: 'listCrypts',
+  summary: "The signed-in user's crypts, with note counts",
+  security: [{ cookieAuth: [] }],
+  responses: {
+    200: { description: 'All crypts', content: { 'application/json': { schema: listCryptsResponseSchema } } },
+    401: errorResponse('Not signed in'),
+  },
+});
+
+/** One crypt, with the counts the delete confirmation names. */
+export const cryptDetailSchema = cryptSchema
+  .extend({ wordCount: z.number().int().min(0), readingCount: z.number().int().min(0) })
+  .openapi('CryptDetail');
+export type CryptDetail = z.infer<typeof cryptDetailSchema>;
+
+export const getCryptRoute = createRoute({
+  method: 'get',
+  path: '/v1/crypts/{cryptId}',
+  operationId: 'getCrypt',
+  summary: 'One crypt',
+  security: [{ cookieAuth: [] }],
+  request: { params: cryptParams },
+  responses: {
+    200: { description: 'The crypt', content: { 'application/json': { schema: cryptDetailSchema } } },
+    401: errorResponse('Not signed in'),
+    404: errorResponse('No such crypt for this user'),
+  },
+});
+
+/** A recent AI note: its title and first line. Private notes are never listed here. */
+export const recentNoteSchema = z
+  .object({ noteId: z.string(), title: z.string(), gloss: z.string() })
+  .openapi('RecentNote');
+export type RecentNote = z.infer<typeof recentNoteSchema>;
+
+export const listRecentRoute = createRoute({
+  method: 'get',
+  path: '/v1/crypts/{cryptId}/recent',
+  operationId: 'listRecentNotes',
+  summary: 'The latest AI notes in a crypt',
+  security: [{ cookieAuth: [] }],
+  request: { params: cryptParams },
+  responses: {
+    200: {
+      description: 'Newest first',
+      content: { 'application/json': { schema: z.object({ notes: z.array(recentNoteSchema) }).openapi('RecentNotesResponse') } },
+    },
+    401: errorResponse('Not signed in'),
+    404: errorResponse('No such crypt for this user'),
+  },
+});
+
+/** Rename, or mark as done. */
+export const updateCryptBodySchema = z
+  .object({ title: z.string().trim().min(1).max(200).optional(), done: z.boolean().optional() })
+  .openapi('UpdateCryptBody');
+export type UpdateCryptBody = z.infer<typeof updateCryptBodySchema>;
+
+export const updateCryptRoute = createRoute({
+  method: 'patch',
+  path: '/v1/crypts/{cryptId}',
+  operationId: 'updateCrypt',
+  summary: 'Rename a crypt or mark it as done',
+  security: [{ cookieAuth: [] }],
+  request: {
+    params: cryptParams,
+    body: { required: true, content: { 'application/json': { schema: updateCryptBodySchema } } },
+  },
+  responses: {
+    200: { description: 'The updated crypt', content: { 'application/json': { schema: cryptSchema } } },
+    400: errorResponse('Invalid title'),
+    401: errorResponse('Not signed in'),
+    404: errorResponse('No such crypt for this user'),
+  },
+});
+
+export const deleteCryptRoute = createRoute({
+  method: 'delete',
+  path: '/v1/crypts/{cryptId}',
+  operationId: 'deleteCrypt',
+  summary: 'Delete a crypt with its notes, words and reading links',
+  security: [{ cookieAuth: [] }],
+  request: { params: cryptParams },
+  responses: {
+    204: { description: 'Deleted' },
+    401: errorResponse('Not signed in'),
+    404: errorResponse('No such crypt for this user'),
   },
 });

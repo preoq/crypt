@@ -93,10 +93,47 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** The signed-in user's crypts, with note counts */
+        get: operations["listCrypts"];
         put?: never;
         /** Create a crypt */
         post: operations["createCrypt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/crypts/{cryptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One crypt */
+        get: operations["getCrypt"];
+        put?: never;
+        post?: never;
+        /** Delete a crypt with its notes, words and reading links */
+        delete: operations["deleteCrypt"];
+        options?: never;
+        head?: never;
+        /** Rename a crypt or mark it as done */
+        patch: operations["updateCrypt"];
+        trace?: never;
+    };
+    "/v1/crypts/{cryptId}/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest AI notes in a crypt */
+        get: operations["listRecentNotes"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -167,12 +204,33 @@ export interface components {
             /** @enum {string} */
             kind: "book";
             cover: components["schemas"]["Cover"];
+            noteCount: number;
+            done: boolean;
         };
         CreateCryptBody: {
             title: string;
             author: string | null;
             year: number | null;
             cover: components["schemas"]["Cover"] & (string | null);
+        };
+        ListCryptsResponse: {
+            crypts: components["schemas"]["Crypt"][];
+        };
+        CryptDetail: components["schemas"]["Crypt"] & {
+            wordCount: number;
+            readingCount: number;
+        };
+        RecentNotesResponse: {
+            notes: components["schemas"]["RecentNote"][];
+        };
+        RecentNote: {
+            noteId: string;
+            title: string;
+            gloss: string;
+        };
+        UpdateCryptBody: {
+            title?: string;
+            done?: boolean;
         };
     };
     responses: never;
@@ -405,6 +463,35 @@ export interface operations {
             };
         };
     };
+    listCrypts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All crypts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListCryptsResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     createCrypt: {
         parameters: {
             query?: never;
@@ -438,6 +525,177 @@ export interface operations {
             };
             /** @description Not signed in */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getCrypt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cryptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The crypt */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CryptDetail"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No such crypt for this user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deleteCrypt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cryptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No such crypt for this user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateCrypt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cryptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCryptBody"];
+            };
+        };
+        responses: {
+            /** @description The updated crypt */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Crypt"];
+                };
+            };
+            /** @description Invalid title */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No such crypt for this user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listRecentNotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cryptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentNotesResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No such crypt for this user */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
