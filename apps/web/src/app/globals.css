@@ -2,14 +2,37 @@
 
 /* Design tokens. Components use these classes (bg-paper, text-ink-quiet, border-ink, text-accent); no raw hex. */
 @theme {
-  --color-paper: #f0e9dd;
-  --color-surface: #f9f6ef;
-  --color-ink: #1c1a17;
-  --color-ink-quiet: #6e675c;
-  --color-rule: #cfc6b6;
-  --color-accent: #b5452e;
-  --font-display: 'Instrument Serif', 'Times New Roman', serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --color-paper: #f1ebdf;
+  --color-surface: #fbf8f1;
+  --color-ink: #1b1a16;
+  --color-ink-quiet: #5e584c;
+  --color-rule: #ccc4b7;
+  --color-accent: #a93d28;
+  --color-disabled: #a59e90;
+  /* --font-instrument-serif and --font-plex-mono are set by next/font in layout.tsx. */
+  --font-display: var(--font-instrument-serif), 'Times New Roman', serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text-display: 56px;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.01em;
+  --text-ui: 14px;
+  --text-ui--line-height: 1.5;
+  --text-small: 13px;
+  --text-small--line-height: 1.55;
+  --text-label: 11px;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.14em;
+  --text-label-l: 12px;
+  --text-label-l--line-height: 1.4;
+  --text-label-l--letter-spacing: 0.12em;
+  --shadow-hard: 5px 5px 0 0 var(--color-ink);
+  --animate-caret: caret 1s steps(1) infinite;
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
@@ -20,6 +43,9 @@
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-mono);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+    -webkit-font-smoothing: antialiased;
   }
   :focus-visible {
     outline: 2px solid var(--color-ink);

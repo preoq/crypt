@@ -19,7 +19,8 @@
     "@tanstack/react-query": "^5.108.4",
     "better-auth": "^1.7.29",
     "@crypt/contract": "workspace:*",
-    "@radix-ui/react-label": "^2.1.7"
+    "@radix-ui/react-label": "^2.1.7",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "typescript": "catalog:",
