@@ -1,9 +1,9 @@
 import type { ButtonHTMLAttributes } from 'react';
 
 const variants = {
-  solid: 'border-[1.5px] border-ink bg-ink px-3 py-2 text-paper',
-  outline: 'border-[1.5px] border-ink px-3 py-1',
-  link: 'text-ink-quiet underline',
+  solid:
+    "relative inline-flex h-12 items-center justify-center gap-2 border-[1.5px] border-ink bg-ink px-6 whitespace-nowrap text-paper transition-[translate,background-color] duration-150 enabled:hover:bg-ink/90 enabled:active:translate-x-px enabled:active:translate-y-px disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled aria-busy:pointer-events-none aria-busy:text-transparent aria-busy:after:absolute aria-busy:after:h-3.5 aria-busy:after:w-2 aria-busy:after:animate-caret aria-busy:after:bg-paper",
+  outline: 'border-[1.5px] border-ink px-3 py-1 disabled:opacity-60',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,7 +14,7 @@ export function Button({ variant = 'outline', className = '', type = 'button', .
   return (
     <button
       type={type}
-      className={`text-xs tracking-[0.12em] uppercase disabled:opacity-60 ${variants[variant]} ${className}`}
+      className={`text-label-l font-medium uppercase ${variants[variant]} ${className}`}
       {...props}
     />
   );
