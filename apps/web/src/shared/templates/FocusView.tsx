@@ -14,14 +14,16 @@ interface FocusViewProps {
   label: string;
   /** Top-right actions. */
   right?: ReactNode;
+  /** What Esc does when nothing else takes it; by default it goes back. */
+  onEscape?: () => void;
   /** Marks the body aria-busy while it loads. */
   busy?: boolean;
   children: ReactNode;
 }
 
-/** Template: a full-screen view with no sidebar. A top bar (back, title, label, actions) over the body; Esc goes back. */
-export function FocusView({ back, title, label, right, busy = false, children }: FocusViewProps) {
-  useFocusView(back);
+/** Template: a full-screen view with no sidebar. A top bar (back, title, label, actions) over the body; Esc goes back (or does `onEscape`). */
+export function FocusView({ back, title, label, right, onEscape, busy = false, children }: FocusViewProps) {
+  useFocusView(back, onEscape);
   return (
     <div className="flex min-h-screen flex-col">
       <header className="flex h-19 flex-none items-center gap-4 border-b-[1.5px] border-ink pr-8 pl-6">

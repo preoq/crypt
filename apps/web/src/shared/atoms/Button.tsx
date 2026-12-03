@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, Ref } from 'react';
 
 const base =
   'relative inline-flex items-center justify-center gap-2 whitespace-nowrap text-label-l font-medium uppercase no-underline transition-[translate,background-color,color] duration-150 aria-busy:pointer-events-none aria-busy:text-transparent aria-busy:after:absolute aria-busy:after:h-3.5 aria-busy:after:w-2 aria-busy:after:animate-caret';
@@ -25,6 +25,7 @@ export function buttonClass(variant: Variant = 'outline', size: Size = 'md') {
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: Size;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function Button({ variant = 'outline', size = 'md', className = '', type = 'button', ...props }: ButtonProps) {

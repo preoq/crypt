@@ -17,6 +17,7 @@ const serif = Instrument_Serif({
 });
 const mono = IBM_Plex_Mono({
   weight: ['400', '500'],
+  style: ['normal', 'italic'],
   subsets: ['latin'],
   adjustFontFallback: false,
   fallback: ['ui-monospace'],

@@ -1,6 +1,6 @@
-import type { AskErrorCode, AskResult, CryptDetail, LookupResult, RecentNote, UpdateCryptBody } from '@crypt/contract';
+import type { AskErrorCode, AskResult, CryptDetail, LookupResult, Note, RecentNote, UpdateCryptBody } from '@crypt/contract';
 import { mutationOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { cryptsQuery, patchCrypt, removeCrypt, updateCryptList } from '../../shared/crypts.api';
+import { cryptsQuery, noteKey, patchCrypt, removeCrypt, updateCryptList } from '../../shared/crypts.api';
 import { answer, cryptCounts, dictionary, fakeLatency, modelErrorMessage, recentNotes } from '../../shared/fixtures';
 
 const cryptKey = (cryptId: string) => ['crypts', cryptId];
@@ -105,9 +105,21 @@ export function askMutation(queryClient: QueryClient, cryptId: string) {
         cryptKey(cryptId),
         (crypt) => crypt && { ...crypt, noteCount: crypt.noteCount + 1 },
       );
+      let number = 1;
       await updateCryptList(queryClient, (list) => {
         const crypt = list.find((c) => c.id === cryptId);
-        return crypt ? patchCrypt(list, cryptId, { noteCount: crypt.noteCount + 1 }) : list;
+        number = (crypt?.noteCount ?? 0) + 1;
+        return crypt ? patchCrypt(list, cryptId, { noteCount: number }) : list;
+      });
+      // FAKE: the note page (S6) opens this note from the cache; once GET /notes/{noteId} is real it fetches it, with
+      // the number the API gives it.
+      queryClient.setQueryData<Note>(noteKey(cryptId, note.id), {
+        ...note,
+        cryptId,
+        number,
+        edited: false,
+        annotation: null,
+        linked: [],
       });
     },
   });
