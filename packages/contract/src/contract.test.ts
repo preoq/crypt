@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { askResultSchema, lookupResultSchema } from './crypt';
 import { meResponseSchema } from './me';
 import { graphNodeSchema } from './graph';
+import { noteSchema } from './note';
 import { buildOpenApiDocument } from './openapi';
 
 describe('contract', () => {
@@ -28,8 +29,13 @@ describe('contract', () => {
     expect(() => graphNodeSchema.parse({ kind: 'private', ...ids, body: 'Watch how Adam takes it.' })).toThrow();
   });
 
+  it('never lets a private note pass as an AI note: it has no question, type label or source', () => {
+    const privateNote = { id: 'm1', cryptId: 'eoe', title: 'Adam’s silence', body: 'Watch how Adam takes it.' };
+    expect(() => noteSchema.parse({ ...privateNote, number: 1, edited: false, annotation: null, linked: [] })).toThrow();
+  });
+
   it('versions every path under /v1', () => {
     const paths = Object.keys(buildOpenApiDocument().paths ?? {}).sort();
-    expect(paths).toEqual(['/v1/books', '/v1/crypts', '/v1/crypts/{cryptId}', '/v1/crypts/{cryptId}/ask', '/v1/crypts/{cryptId}/graph', '/v1/crypts/{cryptId}/lookup', '/v1/crypts/{cryptId}/recent', '/v1/health', '/v1/me', '/v1/me/ai', '/v1/me/ai/test']);
+    expect(paths).toEqual(['/v1/books', '/v1/crypts', '/v1/crypts/{cryptId}', '/v1/crypts/{cryptId}/ask', '/v1/crypts/{cryptId}/graph', '/v1/crypts/{cryptId}/lookup', '/v1/crypts/{cryptId}/notes/{noteId}', '/v1/crypts/{cryptId}/notes/{noteId}/annotation', '/v1/crypts/{cryptId}/notes/{noteId}/links/{linkId}/dismiss', '/v1/crypts/{cryptId}/recent', '/v1/health', '/v1/me', '/v1/me/ai', '/v1/me/ai/test']);
   });
 });

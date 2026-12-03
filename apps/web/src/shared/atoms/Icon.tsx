@@ -39,6 +39,7 @@ const paths = {
       <path d="M6 9h.5M9 9h.5M12 9h.5M14 9h.5M7 12h6" />
     </>
   ),
+  link: <path d="M8.5 11.5l3-3M9 6l1-1a3 3 0 0 1 4.2 4.2l-1 1M11 14l-1 1a3 3 0 0 1-4.2-4.2l1-1" />,
   list: <path d="M7 6h9M7 10h9M7 14h9M4 6h.5M4 10h.5M4 14h.5" />,
   lock: (
     <>

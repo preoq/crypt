@@ -1,4 +1,14 @@
-import type { AiNote, Book, Crypt, CryptGraph, GraphNode, ReadingSuggestion, RecentNote, VocabEntry } from '@crypt/contract';
+import type {
+  AiNote,
+  Book,
+  Crypt,
+  CryptGraph,
+  GraphNode,
+  Note,
+  ReadingSuggestion,
+  RecentNote,
+  VocabEntry,
+} from '@crypt/contract';
 
 // Fake data for hooks marked // FAKE (see docs/INTEGRATION.md). Only *.api.ts files import this.
 
@@ -80,18 +90,85 @@ export const recentNotes: Record<string, RecentNote[]> = {
   ],
 };
 
+const genesis4 = 'https://www.kingjamesbibleonline.org/Genesis-Chapter-4/';
+/** Not from the prototype, which gives n1 and n2 no source: the contract needs one (see docs/INTEGRATION.md). */
+const fixtureOnlySource = [{ url: 'https://openlibrary.org/search?q=Journal+of+a+Novel', title: 'Journal of a Novel', span: 'letters' }];
+
+/**
+ * AI notes per crypt (S6). n3 is the prototype's Timshel note. n1 and n2 exist so Recent's links open: their bodies are
+ * the prototype's Recent glosses, and their source is fixture-only (the prototype gives none).
+ */
+export const notes: Record<string, Note[]> = {
+  eoe: [
+    {
+      id: 'n3',
+      cryptId: 'eoe',
+      number: 3,
+      question: 'timshel',
+      title: 'Timshel',
+      type: 'WORD',
+      body: 'Hebrew, from Genesis 4:7, where God speaks to Cain about sin. Lee and his elders study Hebrew to pin down this one word, and read it as *“thou mayest”*: not a promise or an order, but a choice.',
+      sources: [{ url: genesis4, title: 'Genesis', span: '4:7' }],
+      edited: false,
+      annotation: { id: 'a3', body: 'Lee seems to find this hopeful. Watch how Adam takes it.' },
+      linked: [
+        { kind: 'note', linkId: 'l3-lee', title: 'Lee', context: null, why: null, cryptId: 'eoe', noteId: 'n4' },
+        { kind: 'note', linkId: 'l3-bible', title: 'Bible translations', context: null, why: null, cryptId: 'eoe', noteId: 'n6' },
+        { kind: 'theme', linkId: 'l3-fw', title: 'free will', context: '(theme)', why: null },
+        {
+          kind: 'theme',
+          linkId: 'l3-gen',
+          title: 'Genesis',
+          context: '(theme, also in Paradise Lost)',
+          why: {
+            note: 'Free will',
+            crypt: 'Paradise Lost',
+            reason: 'Both turn on whether the fall was chosen: Lee’s “thou mayest” and Milton’s “sufficient to have stood, though free to fall”.',
+          },
+        },
+      ],
+    },
+    {
+      id: 'n1',
+      cryptId: 'eoe',
+      number: 1,
+      question: 'samuel hamilton',
+      title: 'Samuel Hamilton',
+      type: 'PERSON',
+      body: 'Based on Steinbeck’s own maternal grandfather.',
+      sources: fixtureOnlySource,
+      edited: false,
+      annotation: null,
+      linked: [],
+    },
+    {
+      id: 'n2',
+      cryptId: 'eoe',
+      number: 2,
+      question: 'salinas valley',
+      title: 'Salinas Valley',
+      type: 'PLACE',
+      body: 'Where Steinbeck grew up, and where the book is set.',
+      sources: fixtureOnlySource,
+      edited: false,
+      annotation: null,
+      linked: [],
+    },
+  ],
+};
+
 /** The prototype's answer (S4). The fake ask returns it for any ordinary question, with that question and a new id. */
 export const answer: { note: Omit<AiNote, 'id' | 'question'>; furtherReading: ReadingSuggestion[] } = {
   note: {
     title: 'Cain and Abel',
     type: 'PERSON',
     body: 'Adam and Eve’s first two sons. Cain farms; Abel keeps sheep. God accepts Abel’s offering but not Cain’s, and Cain kills his brother. Marked and sent to the land of Nod, “on the east of Eden”, he gives the novel its name.',
-    sources: [{ url: 'https://www.kingjamesbibleonline.org/Genesis-Chapter-4/', title: 'Genesis', span: '4:1–16' }],
+    sources: [{ url: genesis4, title: 'Genesis', span: '4:1–16' }],
   },
   furtherReading: [
     {
       title: 'Genesis 4 (King James Version)',
-      url: 'https://www.kingjamesbibleonline.org/Genesis-Chapter-4/',
+      url: genesis4,
       line: 'The original sixteen verses. A five-minute read.',
       cover: 'brown',
       initials: 'Gen.',

@@ -13,6 +13,7 @@ import {
 import { getCryptGraphRoute } from './graph';
 import { healthRoute } from './health';
 import { meRoute, saveAiChoiceRoute, testKeyRoute, updateMeRoute } from './me';
+import { dismissLinkRoute, getNoteRoute, saveAnnotationRoute, updateNoteRoute } from './note';
 
 /** Register every route here: the OpenAPI document, and so the typed client, is built from this list. */
 const routes = [
@@ -31,6 +32,10 @@ const routes = [
   askRoute,
   lookupRoute,
   getCryptGraphRoute,
+  getNoteRoute,
+  updateNoteRoute,
+  saveAnnotationRoute,
+  dismissLinkRoute,
 ] as const;
 
 /** Handlers are placeholders; only the schemas matter. */

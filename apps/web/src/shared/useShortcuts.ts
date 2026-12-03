@@ -35,6 +35,8 @@ export function shortcutKey({ key, code, metaKey, ctrlKey, altKey, target }: Key
 /** Listens for shortcuts on `target`; returns the cleanup. `handlers` is read on each key, so it may change. */
 export function listenForShortcuts(target: EventTarget, handlers: () => Record<string, () => void>) {
   function onKeyDown(event: Event) {
+    // A key something else already handled (Radix closes a tooltip or popover on Esc and marks it so) is not a shortcut.
+    if (event.defaultPrevented) return;
     const key = shortcutKey(event as KeyboardEvent);
     const handler = key === null ? undefined : handlers()[key];
     if (!handler) return;

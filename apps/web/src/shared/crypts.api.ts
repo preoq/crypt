@@ -18,6 +18,9 @@ export function useCrypts() {
   return useQuery(cryptsQuery);
 }
 
+/** One note's cache key, under its crypt (so forgetting a crypt forgets its notes). S4 seeds it; S6 reads it. */
+export const noteKey = (cryptId: string, noteId: string) => ['crypts', cryptId, 'notes', noteId];
+
 export const addCrypt = (list: Crypt[], crypt: Crypt) => [...list, crypt];
 export const patchCrypt = (list: Crypt[], id: string, patch: Partial<Crypt>) =>
   list.map((crypt) => (crypt.id === id ? { ...crypt, ...patch } : crypt));
