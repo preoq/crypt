@@ -174,6 +174,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/crypts/{cryptId}/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A crypt's graph: its notes, themes, links to other crypts and linked private notes (titles only) */
+        get: operations["getCryptGraph"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -330,6 +347,44 @@ export interface components {
         };
         LookupBody: {
             word: string;
+        };
+        CryptGraph: {
+            center: string;
+            nodes: components["schemas"]["GraphNode"][];
+            edges: components["schemas"]["GraphEdge"][];
+        };
+        GraphNode: {
+            /** @enum {string} */
+            kind: "note";
+            id: string;
+            label: string;
+            firstLine: string;
+            cryptId: string;
+            noteId: string;
+        } | {
+            /** @enum {string} */
+            kind: "theme";
+            id: string;
+            label: string;
+        } | {
+            /** @enum {string} */
+            kind: "other";
+            id: string;
+            label: string;
+            firstLine: string;
+            cryptId: string;
+            noteId: string;
+        } | {
+            /** @enum {string} */
+            kind: "private";
+            id: string;
+            label: string;
+            cryptId: string;
+            noteId: string;
+        };
+        GraphEdge: {
+            from: string;
+            to: string;
         };
     };
     responses: never;
@@ -906,6 +961,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No such crypt for this user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getCryptGraph: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cryptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The graph */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CryptGraph"];
                 };
             };
             /** @description Not signed in */

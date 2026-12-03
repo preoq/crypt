@@ -52,6 +52,7 @@ apps/
       <name>.api.ts            TanStack Query hooks over the generated client
     src/shared/              Used by 2+ features; same tiers as a feature (atoms/, molecules/, ...) plus api.ts, the one generated API client
       templates/AppShell.tsx   The signed-in shell: sidebar (or fold tab), main, new-crypt dialog, sign-in check
+      templates/FocusView.tsx  Full-screen view with no sidebar (the graphs): top bar with back, title, label and actions; Esc goes back
       <name>.api.ts            Query hooks used by several features (me.api.ts holds the sign-in check)
       authClient.ts            Better Auth client and useSignOut (the one non-contract call path)
       useShortcuts.ts          Single-key shortcuts (N, /) that ignore typing, menus and dialogs

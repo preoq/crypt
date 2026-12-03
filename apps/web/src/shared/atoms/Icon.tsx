@@ -3,6 +3,7 @@ const paths = {
   arrowRight: <path d="M4 10h12m-4-4 4 4-4 4" />,
   check: <path d="m4.5 10.5 3.5 3.5 7.5-8" />,
   chevronDown: <path d="m6 8 4 4 4-4" />,
+  chevronLeft: <path d="m12 5-5 5 5 5" />,
   chevronUp: <path d="m6 12 4-4 4 4" />,
   close: <path d="m5 5 10 10M15 5 5 15" />,
   command: (
@@ -38,6 +39,7 @@ const paths = {
       <path d="M6 9h.5M9 9h.5M12 9h.5M14 9h.5M7 12h6" />
     </>
   ),
+  list: <path d="M7 6h9M7 10h9M7 14h9M4 6h.5M4 10h.5M4 14h.5" />,
   lock: (
     <>
       <rect x="5" y="9" width="10" height="7" />

@@ -36,6 +36,15 @@ Every shortcut, deviation from a spec or the prototype, deferred item, unverifie
 - **S5 at the ask limit:** dictionary mode puts the S4 limit layout away; switching back shows the idle layout with the limited ask box and its notice (left-aligned, as the prototype's CSS has it in the idle column), a combination the prototype doesn't draw. Close: design confirms. Where: `features/crypt/organisms/AskBox.tsx`.
 - **Alt+D:** the prototype (and the S5 brief) toggle dictionary mode with Alt+D as well as ⌘D; the PRD's shortcut table lists only ⌘D. Close: add Alt+D to the PRD table, or drop it. Where: `features/crypt/organisms/useCryptAnswer.ts` (`dictionaryShortcuts`).
 - **Esc in the ask box:** the prototype blurs the focused field on Esc; the app does nothing (S3 to S5), since the PRD gives Esc only to menus and focus views. Close: decide.
+- **S9 top bar rule:** the PRD gives focus views a 1 px rule under the top bar; the prototype draws 1.5 px. Built 1.5 px. Close: fix the PRD. Where: `shared/templates/FocusView.tsx`.
+- **S9 "open →":** the prototype links every pinned node (themes and the centre too) to a note. Built only for nodes with a note page: notes, other crypts and private notes; the list shows themes as plain text. Close: fix the prototype. Where: `features/graph/organisms/PeekCard.tsx`, `GraphList.tsx`.
+- **S9 list groups:** the prototype always shows all four headings; a group with no nodes is left out (the sparse graph's list shows only Notes). Close: design confirms. Where: `features/graph/organisms/GraphList.tsx`.
+- **S9 sparse copy:** the prototype has only "Two notes so far."; zero and one read "No notes so far." and "One note so far.", with the same second line. Close: copy confirms. Where: `features/graph/pages/useGraphPage.ts` (`sparseMessage`).
+- **S9 round dots:** the legend and list dots are round, as in the prototype, because they key the round graph nodes; CLAUDE.md asks for 0 radius everywhere. Close: the owner confirms the exception, or the rule changes. Where: `features/graph/atoms/Dot.tsx`.
+- **S9 without WebGL:** the prototype has no state for a browser that can't draw WebGL2; the page shows the list view and hides Show as graph and Recenter (r3f would otherwise crash the page). Close: design supplies a state. Where: `features/graph/pages/useGraphPage.ts` (`hasWebGL`).
+- **S9 loading:** the prototype has no loading state; the top bar shows without a title and the body is empty and `aria-busy` for the fake's 500 ms. Close: design supplies a state. Where: `features/graph/pages/GraphPage.tsx`.
+- **S9 auto-rotate:** ported from the prototype: it stops for good at the first press (drag or click) and pauses while a node is hovered or pinned; the brief only said it pauses. Close: design confirms. Where: `features/graph/organisms/useGraphCanvas.ts`.
+- **S9 wheel and pinned peek:** as in the prototype, each wheel event is one zoom step (a trackpad zooms fast), and the pinned peek is a dialog reached only by pointer, with no focus moved into it; keyboard users have the list. Close: design and an accessibility pass decide. Where: `useGraphCanvas.ts`, `PeekCard.tsx`.
 - **S3 mutation errors:** the prototype has no error state for rename, mark as done or delete; a failed rename just closes, the others do nothing. Close: design supplies a state.
 
 ## Rendered but inert until their own task
@@ -47,15 +56,17 @@ These show exactly as in the prototype and do nothing yet (no handler, no stub).
 - **Crypt menu:** Add to a goal, Intrigue (Pro) and Export. Close: the goals, Intrigue and export tasks. Where: `features/crypt/organisms/CryptMenu.tsx`.
 - **Home:** the "Search crypts ⌘O" field. Close: the ⌘O find task. Where: `features/home/organisms/HomeBar.tsx`.
 - **Account menu:** Shortcuts and Upgrade to Pro. Close: the shortcuts sheet and upgrade sheet tasks. Where: `shared/organisms/AccountMenu.tsx`.
-- **Links to unbuilt routes** (404 for now): `/crypts/[cryptId]/graph`, `/reading`, `/vocabulary`, `/notes/[noteId]`, and `/graph` (Home), `/goals`, `/vocabulary`, `/settings`. Close: each screen's task.
+- **Links to unbuilt routes** (404 for now): `/reading`, `/vocabulary`, `/notes/[noteId]`, and `/graph` (Home), `/goals`, `/vocabulary`, `/settings`. Close: each screen's task.
 
 ## Code debt
 
 - **Duplicate radio-group keyboard logic:** `features/auth` (`onModeKeyDown` in `useAuthForm.ts`) and `features/onboarding/organisms/radioGroup.ts`. Close: move `radioGroup.ts` to `shared/` and use it in auth.
 - **Single-feature code in `shared/`:** `FormField` and `Label` (auth only). Close: move them into `features/auth`, or leave them once a second feature uses them.
-- **Duplicated copy:** "Could not load your account." appears in `features/home/pages/HomePage.tsx`, `features/onboarding/pages/OnboardingPage.tsx` and `shared/templates/AppShell.tsx`. Close: one shared signed-in gate component.
+- **Duplicated copy:** "Could not load your account." appears in `features/home/pages/HomePage.tsx`, `features/graph/pages/GraphPage.tsx`, `features/onboarding/pages/OnboardingPage.tsx` and `shared/templates/AppShell.tsx`. Close: one shared signed-in gate component.
 - **Duplicate square-button styles:** the bordered icon square is restyled by hand in `features/auth/organisms/AuthForm.tsx`, `features/crypt/molecules/CryptTools.tsx`, `features/onboarding/organisms/AiStep.tsx` and `features/home/organisms/HomeBar.tsx` (48px and 36px, outline and solid). Close: one shared square atom with size and solid variants.
 - **Prettier doesn't match the code:** `pnpm format` would rewrite 44 of 77 files in `apps/web/src` (the code is written wider than Prettier's default print width), so it isn't run. Close: add a Prettier config matching the code (or reformat once), and check it in CI.
+- **three pinned below r183:** `@react-three/fiber` 9.8.2 (the latest v9) creates a `THREE.Clock`, which three deprecated in r183 and warns about on every graph mount; `three` is held at `~0.182.0` (and `@types/three` with it) to keep the console clean. Close: an r3f release that uses `THREE.Timer`; then lift the pin. Where: `apps/web/package.json`.
+- **Button label line-height:** the `Button` atom's `text-label-l` sets line-height 1.4 where the prototype's buttons inherit 1.5, so labels sit about 0.6 px higher (seen on S9's Show as list and Recenter). Close: set `leading-normal` in `shared/atoms/Button.tsx` and recheck every screen.
 - **Stale README intro:** `README.md`'s first paragraph still says the repo ships only auth, `/v1/me` and a sign-in page. Close: rewrite it to what exists.
 - **Stale path:** `CLAUDE.md` and `docs/INTEGRATION.md` name `apps/web/src/lib/api.ts`; the client is `apps/web/src/shared/api.ts`. Close: fix both references.
 - **Combobox reopen:** after Esc then ArrowDown, the previously active option stays active instead of the first. Close: decide the behaviour and reset in `shared/organisms/useBookPicker.ts` if needed.
@@ -68,6 +79,8 @@ These show exactly as in the prototype and do nothing yet (no handler, no stub).
 
 - **Enter submits S1:** the browser tool's synthetic Enter can't trigger implicit form submission, so it was checked by click and native form semantics only.
 - **Pressed and reduced-motion states (S1, S2, S3, S4, S5, S13):** checked in the stylesheet, not seen in a browser. S5's border, shadow and Aa colour changes lose their transition through the global rule; the prototype gives the Aa tile no pressed state.
+- **S9 reduced motion:** checked by overriding `window.matchMedia` in the browser (no auto-rotate, instant Recenter), not with the OS setting; the CSS reduced-motion rule wasn't seen with the graph.
+- **S9 with a screen reader:** the canvas's text alternative, the list view and the peek dialog were checked in the DOM, not heard.
 - **S5 with a screen reader:** the "Dictionary mode on" live region and the result card's status region were checked in the DOM, not heard. S13's tile lift and square hovers lose their transition under reduced motion through the global rule; the prototype gives tiles and squares no pressed state, so none is built. S4's caret stops through the global reduced-motion rule; its word-by-word reveal still runs, as the real stream will.
 - **S4 with a screen reader:** the answer is an `aria-live="polite"` region, `aria-busy` while it streams so it is read once; not tried with a screen reader.
 - **S3 full Tab order:** the skip link, shortcuts, menus and dialogs were checked by keyboard; Tab through the whole sidebar and page was not stepped. The order follows the DOM.

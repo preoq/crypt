@@ -1,4 +1,4 @@
-import type { AiNote, Book, Crypt, ReadingSuggestion, RecentNote, VocabEntry } from '@crypt/contract';
+import type { AiNote, Book, Crypt, CryptGraph, GraphNode, ReadingSuggestion, RecentNote, VocabEntry } from '@crypt/contract';
 
 // Fake data for hooks marked // FAKE (see docs/INTEGRATION.md). Only *.api.ts files import this.
 
@@ -111,3 +111,59 @@ export const modelErrorMessage = 'The model didn’t answer: your Anthropic key 
 
 /** The model a fake key test reports for a key that passes. */
 export const testedKeyModel = 'Claude Sonnet';
+
+const eden = (id: string, label: string, noteId: string, firstLine: string): GraphNode => ({
+  kind: 'note',
+  id,
+  label,
+  firstLine,
+  cryptId: 'eoe',
+  noteId,
+});
+
+/** The prototype's East of Eden graph (S9). Edges name the centre by the crypt's id. */
+export const edenGraph: CryptGraph = {
+  center: 'East of Eden',
+  nodes: [
+    eden('lee', 'Lee', 'n4', 'The Trasks’ cook, who reads more than anyone in the valley.'),
+    eden('sam', 'Samuel Hamilton', 'n1', 'Based on Steinbeck’s own maternal grandfather.'),
+    eden('sal', 'Salinas Valley', 'n2', 'Where Steinbeck grew up, and where the book is set.'),
+    eden('tim', 'Timshel', 'n3', 'Hebrew for “thou mayest”: a choice, not an order.'),
+    eden('cain', 'Cain and Abel', 'n5', 'Adam and Eve’s first two sons.'),
+    eden('bible', 'Bible translations', 'n6', 'King James, American Standard, and the Hebrew Lee studies.'),
+    eden('trask', 'The Trask brothers', 'n7', 'Two generations of brothers replay Cain and Abel.'),
+    eden('jn', 'Journal of a Novel', 'n8', 'Steinbeck’s daily letters to his editor while writing.'),
+    eden('cov', 'Pascal Covici', 'n9', 'Steinbeck’s editor, to whom the book is dedicated.'),
+    eden('js', 'John Steinbeck', 'n10', 'American novelist, 1902–1968.'),
+    { kind: 'theme', id: 'ge', label: 'good & evil' },
+    { kind: 'theme', id: 'fw', label: 'free will' },
+    { kind: 'theme', id: 'gen', label: 'Genesis' },
+    { kind: 'other', id: 'gow', label: 'The Grapes of Wrath', firstLine: 'Steinbeck’s earlier California novel.', cryptId: 'gow', noteId: 'g1' },
+    { kind: 'other', id: 'pl', label: 'Paradise Lost', firstLine: 'Free will: “sufficient to have stood, though free to fall”.', cryptId: 'pl', noteId: 'p1' },
+    { kind: 'private', id: 'adam', label: 'Adam’s silence', cryptId: 'eoe', noteId: 'm1' },
+  ],
+  edges: [
+    ['eoe', 'lee'], ['eoe', 'sam'], ['eoe', 'sal'], ['eoe', 'tim'], ['eoe', 'cain'], ['eoe', 'trask'], ['eoe', 'js'],
+    ['sam', 'cov'], ['js', 'jn'], ['jn', 'cov'], ['sal', 'js'], ['tim', 'bible'], ['tim', 'fw'], ['tim', 'gen'],
+    ['cain', 'gen'], ['cain', 'ge'], ['trask', 'ge'], ['trask', 'cain'], ['fw', 'pl'], ['gen', 'pl'], ['sal', 'gow'],
+    ['lee', 'tim'], ['adam', 'tim'],
+  ].map(([from = '', to = '']) => ({ from, to })),
+};
+
+/** The prototype's sparse graph (two notes) for any other crypt, centred on its title. */
+export function sparseGraph(cryptId: string, center: string): CryptGraph {
+  const note = (id: string) => {
+    const node = edenGraph.nodes.find((n) => n.id === id);
+    if (node?.kind !== 'note') throw new Error(`No fixture note ${id}`);
+    return { ...node, cryptId };
+  };
+  return {
+    center,
+    // In the prototype's order: the layout seeds each node by its position.
+    nodes: [note('sam'), note('tim')],
+    edges: [
+      { from: cryptId, to: 'tim' },
+      { from: cryptId, to: 'sam' },
+    ],
+  };
+}
